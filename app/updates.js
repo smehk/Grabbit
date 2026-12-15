@@ -1,6 +1,6 @@
 (()=>{
  const ui=localeUI
- let config={version:'0.3.0'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
+ let config={version:'0.3.1'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
  let epoch=0
  const prefs=document.createElement('div')
  prefs.className='block updatePrefs'

@@ -1,0 +1,38 @@
+{
+  "fr": [
+    "Le robot se hisse sur la barre latérale en quittant l’accueil, et sur les fenêtres Réglages et Historique."
+  ],
+  "en": [
+    "The robot now peeks over the sidebar when you leave Home, and over Settings and History."
+  ],
+  "es": [
+    "El robot se asoma en la barra lateral al salir de Inicio y en Ajustes e Historial."
+  ],
+  "de": [
+    "Der Roboter schaut beim Verlassen der Startseite über die Seitenleiste und in Einstellungen und Verlauf über den Fensterrand."
+  ],
+  "it": [
+    "Il robot si affaccia sulla barra laterale quando lasci la home e nelle finestre Impostazioni e Cronologia."
+  ],
+  "pt": [
+    "O robô aparece na barra lateral ao sair do início e nas janelas de configurações e histórico."
+  ],
+  "zh": [
+    "离开主页时，机器人会从侧栏探出头，也会出现在设置和历史记录窗口上方。"
+  ],
+  "ja": [
+    "ホームを離れるとサイドバーから、設定と履歴ではウィンドウの上からロボットが顔を出します。"
+  ],
+  "ko": [
+    "홈을 나가면 로봇이 사이드바 위로, 설정과 기록에서는 창 위로 고개를 내밉니다."
+  ],
+  "ar": [
+    "يطل الروبوت من الشريط الجانبي عند مغادرة الصفحة الرئيسية ومن أعلى نافذتي الإعدادات والسجل."
+  ],
+  "hi": [
+    "होम से निकलने पर रोबोट साइडबार से झाँकता है। यह सेटिंग और इतिहास के ऊपर भी दिखाई देता है।"
+  ],
+  "ru": [
+    "Робот выглядывает из-за боковой панели при выходе с главной страницы и над окнами настроек и истории."
+  ]
+}

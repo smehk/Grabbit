@@ -1,6 +1,6 @@
-﻿#define Version "0.3.0"
+﻿#define Version "0.3.1"
 #define Package "Grabbit-" + Version + "-core-x64.zip"
-#define Digest "08a3eb632e094b3b677c3d2a08dfb7766c140286a458a2f9077115ed5ba943a8"
+#define Digest "b306449660cd06d4da5f9426889853fa5907171786093c18f895ae87a97fcf42"
 #define Runtime "..\.build\installer\MicrosoftEdgeWebview2Setup.exe"
 
 [Setup]
@@ -150,7 +150,7 @@ Type: files; Name: "{app}\Grabbit\language.ini"
 
 [Files]
 Source: "{#Runtime}"; Flags: dontcopy
-Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361537799; Flags: external download extractarchive recursesubdirs ignoreversion
+Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361546503; Flags: external download extractarchive recursesubdirs ignoreversion
 
 [Icons]
 Name: "{userprograms}\Grabbit"; Filename: "{app}\Grabbit\Grabbit.exe"; WorkingDir: "{app}\Grabbit"; Tasks: startmenu

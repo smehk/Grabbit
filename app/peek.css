@@ -1,0 +1,15 @@
+body:not(.using-tool) nav>.appIcon{display:none}
+body:has(#settings[open],#recentFiles[open]) :is(nav>.appIcon,.bot){visibility:hidden}
+#settings,#recentFiles{overflow:visible}
+#settings{height:min(720px,calc(100dvh - 100px))}
+#recentFiles{max-height:calc(100dvh - 100px)}
+#recentFiles .historyBody{max-height:min(50dvh,calc(100dvh - 236px))}
+:is(#settings,#recentFiles)>.appIcon{pointer-events:none;position:absolute;left:16px;top:-45.8px;width:61.6px;height:53.2px;z-index:2}
+.appIcon :is(.lift,.gripLeft,.gripRight){transform-box:view-box}
+body.using-tool nav>button:first-of-type{box-shadow:inset 0 1px var(--line)}
+@media(max-height:660px){
+ #settings .categories button:nth-child(n){margin-top:0}
+}
+body:has(#settings[open]) header .brand,body:has(#recentFiles[open]) #toolName{visibility:hidden}
+#settings{height:min(720px,calc(100dvh - 118px))}
+#recentFiles::backdrop{background:#000c}

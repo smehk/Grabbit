@@ -1,4 +1,4 @@
-GRABBIT   /   Version 0.3.0 pour Windows x64
+GRABBIT   /   Version 0.3.1 pour Windows x64
 
 Lance Grabbit.exe. Garde le dossier tools et WebView2Loader.dll à côté de lui.
 Une seule fenêtre par session Windows. Relancer Grabbit restaure la fenêtre réduite.

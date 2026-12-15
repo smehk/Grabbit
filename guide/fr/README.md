@@ -6,7 +6,7 @@
 
 ## Installer ou utiliser le ZIP
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-Setup-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
 
 1. **Installateur** — Ouvre le fichier Setup. Choisis le dossier, puis coche les raccourcis souhaités. Le menu Démarrer est coché par défaut. Une connexion est nécessaire pour télécharger Grabbit et, si besoin, WebView2.
 2. **Alternative portable** — Clique droit sur le ZIP → **Extraire tout**. Ouvre le dossier extrait et lance **Grabbit.exe**. Conserve le dossier tools et la DLL à côté de lui. [Obtenir WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) si nécessaire.
@@ -17,7 +17,7 @@ Choisis ta langue dans l’installateur ou au premier lancement du ZIP. Tu peux 
 
 Les mises à jour automatiques sont activées par défaut. Grabbit consulte GitHub au démarrage, télécharge la version en arrière-plan et l’installe à la fermeture après vérification. Clique sur **Mise à jour disponible** en haut à droite pour revoir les nouveautés. Pour passer en mode manuel, décoche **Mises à jour automatiques**, puis utilise **Vérifier maintenant** quand tu le souhaites.
 
-Si tu utilises la 0.1.0, ferme Grabbit et installe la 0.3.0 manuellement une fois.
+Si tu utilises la 0.1.0, ferme Grabbit et installe la 0.3.1 manuellement une fois.
 
 ## Installer uniquement les outils utiles
 
@@ -101,11 +101,11 @@ Ouvre une piste stéréo. **Centre** additionne les canaux et **Côtés** utilis
 
 ## Vérifier et désinstaller
 
-Les fichiers sont non signés. Compare le résultat de PowerShell au fichier .sha256 correspondant de la [version GitHub](https://github.com/smehk/Grabbit/releases/tag/v0.3.0).
+Les fichiers sont non signés. Compare le résultat de PowerShell au fichier .sha256 correspondant de la [version GitHub](https://github.com/smehk/Grabbit/releases/tag/v0.3.1).
 
 ```powershell
-Get-FileHash .\Grabbit-0.3.0-Setup-x64.exe -Algorithm SHA256
-Get-FileHash .\Grabbit-0.3.0-core-x64.zip -Algorithm SHA256
+Get-FileHash .\Grabbit-0.3.1-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.3.1-core-x64.zip -Algorithm SHA256
 ```
 
 Ferme Grabbit. Pour la version installée, utilise **Paramètres Windows → Applications → Applications installées → Grabbit → Désinstaller**. Pour le ZIP, conserve tes médias et supprime le dossier extrait. Les préférences du profil Windows peuvent rester sur le PC.

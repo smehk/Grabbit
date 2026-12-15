@@ -5,19 +5,19 @@
 <p align="center"><strong>Paste your links, pick a quality and download the whole batch.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
   <a href="guide/README.md"><img src="docs/art/guide-en.svg" width="187" alt="User guide"></a>
 </p>
 
-<p align="center"><sub>Windows x64 · 12 languages · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.3.0">Release 0.3.0 &amp; checksums</a></sub></p>
+<p align="center"><sub>Windows x64 · 12 languages · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.3.1">Release 0.3.1 &amp; checksums</a></sub></p>
 
 ## Choose your setup
 
 | Method | How to start |
 | --- | --- |
-| [**Windows installer**](https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-Setup-x64.exe) | Run Setup and choose your language, desktop and Start menu shortcuts. It downloads 166 MB and installs WebView2 if needed. |
-| [**Portable ZIP**](https://github.com/smehk/Grabbit/releases/download/v0.3.0/Grabbit-0.3.0-core-x64.zip) | Extract the entire archive and open **Grabbit.exe**. Keep the files together. Requires WebView2. |
+| [**Windows installer**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe) | Run Setup and choose your language, desktop and Start menu shortcuts. It downloads 166 MB and installs WebView2 if needed. |
+| [**Portable ZIP**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip) | Extract the entire archive and open **Grabbit.exe**. Keep the files together. Requires WebView2. |
 
 ## Six tools that run on your PC
 

@@ -1,0 +1,67 @@
+const {chromium}=require('playwright'),assert=require('assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge'})
+ try{
+ const page=await browser.newPage({viewport:{width:1220,height:820},reducedMotion:'no-preference'})
+ page.setDefaultTimeout(4000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route(/^https?:/,r=>r.abort())
+ await page.addInitScript(()=>{window.ipc={postMessage(raw){
+ const {cmd,id}=JSON.parse(raw)
+ window.receive({id,value:cmd==='configuration'?{test:true}:{probe:true,whisper:true}})
+ }}})
+ await page.goto(require('url').pathToFileURL(process.cwd()+'/app/robot.html').href)
+ const nav=page.locator('nav .appIcon')
+ assert(!(await nav.isVisible()))
+ await page.locator('.toolLink').first().click()
+ await page.evaluate(()=>{
+ const el=document.querySelector('nav .appIcon')
+ window.clip=el.getAnimations({subtree:true})
+ clip.forEach(a=>a.pause())
+ })
+ assert.equal(await page.evaluate(()=>clip.length),3)
+ const frames=[0,70,130,190,250,310,370,440,510,570,630,690,750,810,870,950]
+ const images=[]
+ for(const time of frames){
+  await page.evaluate(t=>clip.forEach(a=>a.currentTime=t),time+0.1)
+  images.push((await page.screenshot({clip:{x:0,y:0,width:96,height:75}})).toString('base64'))
+ }
+ const sheet=await browser.newPage({viewport:{width:768,height:600}})
+ await sheet.setContent('<body style="margin:0;display:grid;grid-template-columns:repeat(4,1fr)">'+images.map(x=>'<img width="192" style="image-rendering:pixelated" src="data:image/png;base64,'+x+'">').join(''))
+ await sheet.screenshot({path:'captures/peek-frames.png'})
+ await page.evaluate(()=>clip.forEach(a=>a.finish()))
+ await page.locator('.toolLink').nth(1).click()
+ assert.equal(await nav.evaluate(e=>e.getAnimations({subtree:true}).length),0)
+ for(const [selector,id] of [['nav button:last-child','#settings'],['nav button:nth-last-child(2)','#recentFiles']]){
+  await page.click(selector)
+  const icon=page.locator(id+' > .appIcon')
+  assert(await icon.isVisible())
+  assert(!await nav.isVisible())
+  assert.equal(await icon.evaluate(e=>e.getAnimations({subtree:true}).length),3)
+  await page.waitForTimeout(1050)
+  await page.screenshot({path:'captures/peek-'+id.slice(1)+'.png'})
+  await page.keyboard.press('Escape')
+  assert(await nav.isVisible())
+ }
+ await page.click('nav button:first-of-type')
+ assert(!await nav.isVisible())
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.locator('.toolLink').nth(3).click()
+ assert.equal(await nav.evaluate(e=>e.getAnimations({subtree:true}).length),0)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.evaluate(()=>{$('#motion').checked=false;$('#motion').dispatchEvent(new Event('change',{bubbles:true}))})
+ await page.setViewportSize({width:1024,height:620})
+ await page.click('nav button:last-child')
+ const top=page.locator('#settings > .appIcon')
+ assert((await top.boundingBox()).y>=0)
+ assert.equal(await top.evaluate(e=>e.getAnimations({subtree:true}).length),0)
+ await page.screenshot({path:'captures/peek-small.png'})
+ await page.keyboard.press('Escape')
+ await page.click('nav button:first-of-type')
+ await page.locator('.toolLink').nth(0).click()
+ assert.equal(await nav.evaluate(e=>e.getAnimations({subtree:true}).length),0)
+ assert.deepEqual(errors,[])
+ console.log('16 frames, tools, history, settings and reduced motion OK')
+ }finally{await browser.close()}
+})()

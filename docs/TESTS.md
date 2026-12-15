@@ -1,3 +1,11 @@
+# Contrôles de Grabbit 0.3.1
+
+Le 15 décembre 2026, le test Edge de tests/peek.cjs a capturé les 16 poses de la montée. Il vérifie que le robot disparaît de la barre latérale sur l’accueil, apparaît en quittant cet écran et ne recommence pas sa montée à chaque changement d’outil. Le test couvre aussi les fenêtres Réglages et Historique, les mouvements réduits de Windows, la désactivation dans Grabbit et une fenêtre simulée de 1024 × 620 pixels.
+
+Après publication de la 0.3.0, le moteur Rust a téléchargé les deux modules depuis GitHub dans le dossier de test, vérifié les fichiers et testé leur suppression. L’installateur connecté à GitHub a installé les 12 fichiers attendus sans les modules facultatifs.
+
+---
+
 # Contrôles de Grabbit 0.3.0
 
 Essais du 15 décembre 2026 sur Windows x64.
