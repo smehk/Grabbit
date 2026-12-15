@@ -42,6 +42,7 @@ fn trace(t: &str) {
 }
 mod engine;
 mod instance;
+mod updates;
 use tao::platform::windows::{WindowExtWindows, WindowBuilderExtWindows, IconExtWindows};
 use tao::window::Icon;
 #[link(name = "comctl32")]
@@ -142,6 +143,7 @@ fn serve(r: Request<Vec<u8>>, files: &Files) -> Option<Response<Cow<'static, [u8
         "flac" => "audio/flac",
         "ogg" | "opus" => "audio/ogg",
         "gif" => "image/gif",
+        "svg" if !media => "image/svg+xml",
         "png" | "apng" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
         "webp" => "image/webp",
@@ -230,6 +232,8 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
             )),
             #[cfg(feature = "smoke")]
             "report" => std::process::exit(0),
+            "configuration" => Ok(updates::configuration()),
+            "update" => updates::run(s(&v,"action")),
             "open" => Ok(register(
                 &files,
                 rfd::FileDialog::new().pick_files().unwrap_or_default(),
@@ -349,6 +353,9 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
+                if jobs.lock().unwrap().is_empty() {
+                    updates::on_exit();
+                }
                 for flag in jobs.lock().unwrap().values() {
                     flag.store(true, Ordering::SeqCst)
                 }

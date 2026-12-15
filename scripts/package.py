@@ -5,7 +5,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 stage = root/'dist'/'Grabbit'
-target = root/'dist'/'Grabbit-0.1.0-windows-x64.zip'
+target = root/'dist'/'Grabbit-0.2.0-windows-x64.zip'
 def digest(path):
     with path.open('rb') as f:
         h = sha256()

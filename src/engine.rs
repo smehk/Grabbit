@@ -350,6 +350,8 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
 fn language(l: &str) -> Option<&'static str> {
     Some(match l {
         "Français" => "fr",
+        "Russe" => "ru",
+        "Hindi" => "hi",
         "Anglais" => "en",
         "Espagnol" => "es",
         "Allemand" => "de",

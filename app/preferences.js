@@ -6,7 +6,7 @@ Object.assign(paths,{sun:'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 1v2m0 18v2M1 12
 box.setAttribute('aria-label','Réglages')
 box.innerHTML='<div class="top"><h2>Réglages</h2><small>Préférences locales</small><button aria-label="Fermer">'+i('close')+'</button></div><div class="categories"></div><div id="pane"></div>'
 $('.top button').onclick=()=>box.close()
-const pane=$('#pane'),langs=['Français','Anglais','Espagnol','Allemand','Italien','Portugais','Japonais','Arabe','Coréen','Chinois']
+const pane=$('#pane'),langs=['Français','Anglais','Espagnol','Allemand','Italien','Portugais','Japonais','Arabe','Coréen','Chinois','Hindi','Russe']
 const schema={},defaults={},pages=groups.map(()=>document.createElement('div'))
 function openTab(n){
  pages.forEach((p,j)=>{p.hidden=j!==n;$('.categories').children[j].setAttribute('aria-pressed',j===n)})
@@ -122,7 +122,7 @@ function sync(changed){
  const v=pref.container==='Auto'?'mp4':pref.container.toLowerCase(),a=pref.audio==='Original'?'m4a':pref.audio.toLowerCase()
  let name=['Alpes_01','Traversée des Alpes','Léa Martin – Traversée des Alpes','Traversée des Alpes [YouTube]',''][schema.naming.indexOf(pref.naming)]
  $('#samples').innerText=name?'▷  '+name+(pref.naming==='Technique'?' ['+(pref.quality==='Max'?'4K':pref.quality)+']':'')+'.'+v+'\n♫  '+name+'.'+a:'Choisir le nom à chaque enregistrement.'
- $('#debugInfo').textContent=pref.debug?'Grabbit 0.1 · '+innerWidth+' × '+innerHeight+' · '+navigator.language+' · Rust + FFmpeg':''
+ $('#debugInfo').textContent=pref.debug?'Grabbit 0.2.0 · '+innerWidth+' × '+innerHeight+' · '+navigator.language+' · Rust + FFmpeg':''
  $('#folderLabel').textContent=$('#default').selectedOptions[0]?.text
 }
 $('#folders').addEventListener('close',()=>sync('folders'))

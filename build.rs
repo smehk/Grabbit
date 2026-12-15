@@ -19,7 +19,7 @@ fn main() {
     files.sort();
     for file in files {
         match file.extension().and_then(|e| e.to_str()) {
-            Some("html" | "css" | "js" | "png") => (),
+            Some("html" | "css" | "js" | "png" | "svg") => (),
             _ => continue,
         }
         let name = file.file_name().unwrap().to_str().unwrap();

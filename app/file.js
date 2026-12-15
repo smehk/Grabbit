@@ -163,7 +163,7 @@ const transfers=(()=>{
  }
  pref.addEventListener('change',()=>{setLimit(cap());drawQueue()})
  setLimit(cap());drawQueue()
- return {add(batch){
+ return {hasWork:()=>jobs.some(j=>['run','wait','pause'].includes(j.state)),add(batch){
   hideUndo()
   const previous=jobs.length
   batch.forEach((j,n)=>jobs.push(make({...j,title:'Fichier '+(previous+n+1),site:new URL(j.url).hostname},n)))

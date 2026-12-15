@@ -1,3 +1,23 @@
+# Contrôles de Grabbit 0.2.0
+
+Essais du 15 décembre 2026 sur Windows x64.
+
+| Vérification | Résultat |
+| --- | --- |
+| Interface dans Edge, réponses du moteur simulées | 12 langues, 6 outils, sélection du format audio et réglages vérifiés. Aucune erreur JavaScript pendant le parcours. |
+| Premier lancement portable | Langue conservée, mises à jour cochées au départ, désactivation conservée après rechargement. |
+| Nouvelle version simulée | Fenêtre affichée une fois, texte pixel mesuré, réouverture possible. |
+| Installation espagnole avec une archive locale de test | Langue et désactivation enregistrées. Contenu des 14 fichiers comparé, puis désinstallation de la copie. |
+| Mise à jour locale | Manifeste modifié et archive altérée refusés. Restauration vérifiée après verrouillage de l’exécutable. |
+| Archive finale et manifeste signé | Remplacement sur une copie temporaire en simulant une version antérieure et en fournissant le ZIP localement. Les 14 fichiers correspondent, le réglage de langue est conservé. |
+| Moteur Rust | Contrôles des adresses et chemins réussis. |
+| Instance unique | Huit lancements, une seule fenêtre, restauration et redémarrage vérifiés. |
+| Microsoft Defender | Aucune menace signalée dans le dossier de distribution ni dans l’installateur au moment du contrôle. |
+
+Les traductions ont été préparées avec une assistance automatique et revues en partie. Ces contrôles ne constituent ni une validation linguistique exhaustive, ni un audit indépendant. La version 0.1.0 ne contient aucun mécanisme de mise à jour automatique.
+
+---
+
 # Rapport de contrôle de Grabbit 0.1.0
 
 Le 15 décembre 2026 sur le PC Windows x64 de développement, la dernière exécution de tests/stress.js a validé 77 contrôles sur 77. Les formulaires et la file ont utilisé des réponses simulées pour les sélecteurs de fichiers et le réseau. Les exports ont réellement utilisé FFmpeg, FFprobe et le modèle Whisper Base. Les chronométrages ne prédisent pas le débit des plateformes.
@@ -42,4 +62,3 @@ Le test Windows du robot assis a produit une seule réaction pour 19 transferts 
 
 
 Le test tests/idle.cjs accélère le temps pour contrôler la pause du compteur pendant le sommeil et dans les outils, le déclenchement du hoquet et la désactivation des animations. La respiration déplace la tête de 1,34 pixel CSS au maximum sur la fenêtre testée. [Aperçu du hoquet](hoquet.png)
-

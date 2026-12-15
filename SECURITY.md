@@ -4,13 +4,19 @@
 
 Utilise le signalement privé de GitHub dans l’onglet Security du dépôt lorsqu’il est disponible. Indique la version de Grabbit, la version de Windows et le comportement observé. N’envoie aucun identifiant, lien privé, média personnel ou journal non expurgé. Ne publie pas de détails sensibles dans une issue.
 
-## Contrôles de la version 0.1.0
+## Contrôles de la version 0.2.0
 
 - L’interface intégrée charge les scripts du projet. Les nouvelles fenêtres et les connexions directes du contenu web sont bloquées. L’application communique avec son moteur Rust par messages locaux.
 - Les chemins réseau UNC, les lecteurs réseau identifiés par Windows, les chemins relatifs et les flux alternatifs sont refusés par les contrôles de chemin. Les médias ouverts dans l’interface sont référencés par un numéro local.
 - Les liens doivent utiliser HTTP ou HTTPS. Le contrôle initial refuse les identifiants dans les URL et plusieurs types d’adresses locales explicites. Il ne filtre pas chaque résolution DNS, jonction de fichiers, redirection ou connexion d’un processus tiers.
 - Les outils locaux utilisent une liste restreinte de protocoles FFmpeg. Les programmes sont invoqués avec des arguments séparés. Les extensions de sortie sont contrôlées. Le téléchargement ignore les configurations et les répertoires de plugins de yt-dlp.
 - La préparation du ZIP compare les moteurs aux empreintes de [moteurs.sha256](docs/moteurs.sha256). Le ZIP et son empreinte sont publiés ensemble. Cette vérification ne remplace pas une signature numérique.
+
+## Mises à jour
+
+La recherche automatique consulte GitHub au lancement. Elle peut être désactivée dès l’installation ou dans les réglages. Le processus Windows PowerShell vérifie la signature RSA-3072/SHA-256 du manifeste avec la clé publique intégrée. Elle couvre la version, l’empreinte de l’archive et les notes. L’installation exige une version supérieure et une archive conforme à cette empreinte. Les fichiers sont remplacés après la fermeture avec tentative de restauration si le remplacement échoue.
+
+La signature du manifeste ne signe pas les exécutables pour Windows. La première installation repose sur la provenance du téléchargement. Les mises à jour exigent un dossier accessible en écriture et suffisamment d’espace pour l’archive, son extraction et les anciens fichiers.
 
 ## Limites
 

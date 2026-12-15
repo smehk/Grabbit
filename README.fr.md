@@ -5,19 +5,19 @@
 <p align="center"><strong>Colle tes liens, choisis la qualité et lance tout le lot.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-windows-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
   <a href="guide/fr/README.md"><img src="docs/art/guide-fr.svg" width="187" alt="Guide"></a>
 </p>
 
-<p align="center"><sub>Windows x64 · Interface en français · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.1.0">Version 0.1.0 et empreintes</a></sub></p>
+<p align="center"><sub>Windows x64 · 12 langues · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.2.0">Version 0.2.0 et empreintes</a></sub></p>
 
 ## Deux façons de démarrer
 
 | Installation | Comment démarrer |
 | --- | --- |
-| [**Installateur**](https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe) | Lance le fichier EXE et choisis les raccourcis Bureau et menu Démarrer. Il télécharge 408 Mo et installe WebView2 si nécessaire. |
-| [**ZIP portable**](https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip) | Extrais tout le dossier puis ouvre **Grabbit.exe**. Garde les fichiers ensemble. WebView2 requis. |
+| [**Installateur**](https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-Setup-x64.exe) | Lance le fichier EXE et choisis ta langue et les raccourcis Bureau et menu Démarrer. Il télécharge 408 Mo et installe WebView2 si nécessaire. |
+| [**ZIP portable**](https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-windows-x64.zip) | Extrais tout le dossier puis ouvre **Grabbit.exe**. Garde les fichiers ensemble. WebView2 requis. |
 
 ## Six outils sur ton PC
 
@@ -47,6 +47,8 @@
 <p align="center"><img src="docs/arcade.gif" width="260" alt="Grabbit"></p>
 
 </details>
+
+Grabbit consulte GitHub au démarrage. Désactive les mises à jour automatiques dans **Réglages** pour passer en mode manuel. Depuis la 0.1.0, installe cette version une première fois avec le programme d’installation ou le ZIP.
 
 Les fichiers locaux restent sur ton PC. Les téléchargements contactent la source et ses services de diffusion. Utilise des médias que tu es autorisé à télécharger.
 

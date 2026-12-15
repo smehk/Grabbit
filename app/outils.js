@@ -35,7 +35,7 @@ const base=[
  '<label>Taille cible (Mo)<input id="size" type="text" inputmode="decimal" required value="50" autocomplete="off"></label>'+preset+tick('Réduire la résolution si nécessaire'),
  times+crop,
  select('Opération',operations,'operation')+'<div id="gifOptions"></div>',
- select('Sortie','Texte|Sous-titres SRT')+select('Modèle local','Whisper Base')+select('Langue parlée','Détection automatique|Français|Anglais|Espagnol|Italien|Allemand'),
+ select('Sortie','Texte|Sous-titres SRT')+select('Modèle local','Whisper Base')+select('Langue parlée','Détection automatique|Français|Anglais|Espagnol|Italien|Allemand|Portugais|Chinois|Japonais|Coréen|Arabe|Hindi|Russe'),
  select('Pistes à conserver','Centre (voix)|Côtés (instrumental)')+select('Format','MP3|M4A|Opus|FLAC|WAV','stemType')+select('Débit (kbit/s)','320|256|192|128','stemRate')]
 let index=0,files=[],url='',remote=false,media=null
 let release=null
@@ -72,7 +72,7 @@ function render(n){
   size.onfocus=()=>size.select()
   size.oninput=()=>{
    const t=size.value.trim(),mb=Number(t.replace(',','.'))
-   size.setCustomValidity(/^\d+(?:[.,]\d+)?$/.test(t)&&mb>0&&Number.isFinite(mb)?'':'Saisis une taille positive en Mo, par exemple 12,5.')
+   size.setCustomValidity(/^\d+(?:[.,]\d+)?$/.test(t)&&mb>0&&Number.isFinite(mb)?'':window.translate('Saisis une taille positive en Mo, par exemple 12,5.'))
   }
  }
  if(n===3){
@@ -216,7 +216,7 @@ form.onsubmit=async e=>{
  const file=files[0],vals={}
  for(const l of form.querySelectorAll('label')){
  const el=l.querySelector('input,select')
- if(el)vals[l.firstChild.nodeType===3?l.firstChild.textContent:l.textContent]=el.type==='checkbox'?el.checked:el.value
+ if(el)vals[window.originalLabel(l.firstChild.nodeType===3?l.firstChild:l.lastChild)]=el.type==='checkbox'?el.checked:el.value
  }
  const ext=(index===0?vals.Format:index===3?vals.Sortie:index===4?vals.Sortie==='Texte'?'txt':'srt':index===5?vals.Format:'mp4').toLowerCase()
  const name=file.name.replace(/\.[^.]*$/,'')+'-grabbit.'+ext

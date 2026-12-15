@@ -6,16 +6,24 @@
 
 ## Install or run the portable version
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.2.0/Grabbit-0.2.0-windows-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
 
 - **Setup** — Run the installer, select a folder and choose your shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
 - **Portable** — Right-click the ZIP → **Extract All**. Open the extracted folder and run **Grabbit.exe**. Keep the tools folder and DLL next to it. [Get WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
+
+## Language and updates
+
+Choose a language during setup or when you open the portable edition for the first time. Change it in **Settings → Appearance**. The screenshots below use French.
+
+Automatic updates are on by default. Grabbit checks GitHub at startup, downloads the verified release in the background and installs it on exit. The top-right notice reopens the release notes. To stop automatic checks, uncheck **Automatic updates** and use the manual check button instead.
+
+If you have 0.1.0, close it and install 0.2.0 manually once.
 
 ## Download a batch
 
 ![Grabbit](../docs/accueil.png)
 
-The app uses French labels.
+The steps below refer to the labels in the screenshots.
 
 1. Paste one link per line. Enable **Inclure les playlists** only for complete playlists.
 2. Pick **Vidéo** (video), **Audio** or **Sans son** (muted), quality and one folder for the batch.
@@ -82,11 +90,11 @@ Open a stereo file. **Centre** sums the channels and **Côtés** uses their diff
 
 ## Verify and uninstall
 
-The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.1.0).
+The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.2.0).
 
 ```powershell
-Get-FileHash .\Grabbit-0.1.0-Setup-x64.exe -Algorithm SHA256
-Get-FileHash .\Grabbit-0.1.0-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Grabbit-0.2.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.2.0-windows-x64.zip -Algorithm SHA256
 ```
 
 Close Grabbit. For Setup, use **Windows Settings → Apps → Installed apps → Grabbit → Uninstall**. For the ZIP, save any media you need and remove the extracted folder. Preferences may remain in your Windows profile.

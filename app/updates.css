@@ -1,0 +1,47 @@
+#updateNotice{margin-inline-start:auto;background:none;color:#ff736f;font:bold 14px Consolas,monospace;letter-spacing:.5px;text-transform:uppercase;text-shadow:1px 1px #712222;gap:10px;border:0;padding:8px 12px}
+#updateNotice:not([hidden])+#winButtons{margin-left:0}
+#updateNotice:hover{background:#ff514a19}
+#updateNotice[hidden]{display:none}
+.light #updateNotice{color:#b42522;text-shadow:none}
+#updateBox,#welcome{background:var(--paper);color:var(--ink);width:min(530px,92vw);border:1px solid #434348;border-radius:17px;box-shadow:0 24px 64px #0009;padding:32px;font:15px/1.5 Consolas,monospace}
+#updateBox::backdrop,#welcome::backdrop{background:#0009}
+#updateBox .dismiss{position:absolute;inset-inline-end:12px;top:12px;background:transparent;color:var(--sub);font-size:22px}
+.upHeading,.versionLine,#updateBox footer{display:flex;gap:14px;align-items:center}
+.upHeading img{width:94px;height:104px}
+.upHeading b{color:#f86c69}
+#updateBox h2,#welcome h2{font:700 27px/1.15 Bahnschrift,'Segoe UI',sans-serif;margin:6px 0}
+.upNotes{background:var(--panel);border-radius:10px;margin:18px 0;padding:16px 20px;max-height:200px;overflow:auto}
+.upNotes ul{list-style:square;margin:6px 0 0;padding-inline-start:20px}
+.upNotes li::marker{color:#ff6965}
+#updateBox p,#welcome p,#welcome small,.versionLine small{color:var(--sub)}
+#updateBox footer button,#welcome button{min-height:46px;height:auto;white-space:normal;padding:10px 18px}
+#updateBox footer .installNow,#welcome button{flex:1;background:var(--active);color:var(--selected);font-weight:bold}
+#welcome{text-align:center;width:470px}
+#welcome img{width:90px;image-rendering:pixelated}
+#welcome select,#welcome button{width:100%;margin:12px 0}
+#welcome label{display:flex;justify-content:center;gap:9px;align-items:center}
+#welcome input,#automatic{width:18px;height:18px;accent-color:#ff6762}
+#settings #automatic{appearance:auto;background:initial}
+#settings #automatic:before{display:none}
+.versionLine{justify-content:space-between;margin-top:12px}
+#settings .categories button,#settings .line,#settings .choices span,nav .toolLink span,#tools button{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+#settings .line,#settings .choices span{height:auto;min-height:40px}
+#settings .categories button{height:auto;min-height:42px}
+#settings select{max-width:58%}
+#settings .categories span{flex-shrink:0}
+html[dir=rtl] body{direction:ltr}
+html[dir=rtl] :is(dialog,#tools form,nav button,.queue,.toolLink,#toolName,#drop,.playlist){direction:rtl;font-family:'Segoe UI',sans-serif}
+html[dir=rtl] :is(input[type=url],input[type=number],textarea,#timeline){direction:ltr}
+html:not([lang=fr]) nav button{font-size:10.5px;overflow-wrap:anywhere;white-space:normal;line-height:1.2}
+html:not([lang=fr]) .selectors select{min-width:0;text-overflow:ellipsis}
+
+#updateBox footer{position:static;background:none;justify-content:stretch;padding:0;margin:20px 0 0}
+#updateBox footer button{font:700 15px Consolas,monospace}
+#settings #pane #automatic{width:21px;height:21px;appearance:auto;accent-color:#ff625d}
+#updateBox:not(.light){background:#101012}
+.light #updateBox{background:var(--paper)}
+#updateNotice span{font-family:Consolas,monospace}
+#updateNotice canvas{image-rendering:pixelated}
+html:not([lang=fr]) #updateNotice .pixelNotice{display:none}
+html[lang=fr] #updateNotice span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#updateNotice .pixelNotice{width:252px;height:20px;flex:none}

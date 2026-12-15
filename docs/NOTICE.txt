@@ -1,4 +1,4 @@
-Grabbit 0.1.0 • Composants externes
+Grabbit 0.2.0 • Composants externes
 
 Les utilitaires de ce dossier s’exécutent en tant que processus séparés.
 Les empreintes SHA-256 identifient les versions utilisées pour les essais.

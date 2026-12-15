@@ -1,4 +1,4 @@
-GRABBIT   /   Version locale 0.1 pour Windows x64
+GRABBIT   /   Version 0.2.0 pour Windows x64
 
 Lance Grabbit.exe. Garde le dossier tools et WebView2Loader.dll à côté de lui.
 Une seule fenêtre par session Windows. Relancer Grabbit restaure la fenêtre réduite.
@@ -9,7 +9,8 @@ Télécharger
 Colle les liens, choisis le format, la qualité et le dossier, puis clique sur Grab.
 Le collage ne lance aucune analyse en ligne. Grab utilise yt-dlp pour joindre la
 source, ses redirections et les serveurs nécessaires à la fourniture des médias.
-Le client n’installe ni module distant ni mise à jour automatique.
+Dans Réglages > Apparence, choisis la langue et les mises à jour automatiques.
+Activées par défaut, elles consultent GitHub au démarrage et installent une version signée à la fermeture.
 La liste des domaines contactés par un extracteur tiers n’est pas filtrée par un pare-feu.
 Laisse « Inclure les playlists » décoché pour un seul élément.
 Tous les liens du lot utilisent le même dossier par défaut. Les favoris se trouvent

@@ -20,7 +20,7 @@ Importer le contenu de l’archive des sources à la racine du dépôt. Conserve
 
 Avant une diffusion publique, vérifier les licences, notices et sources correspondant aux versions binaires redistribuées, en particulier FFmpeg, yt-dlp et leurs dépendances. Le relevé local ne prouve pas à lui seul que tous les éléments nécessaires à une redistribution sont réunis. Le code propre à Grabbit est sous licence GPL-3.0-only. Le texte GPL fourni dans docs accompagne FFmpeg.
 
-Créer une release v0.1.0 en brouillon et joindre Grabbit-0.1.0-windows-x64.zip et son fichier .sha256. Pour une version signée, signer l’exécutable avant la création du ZIP et recalculer l’empreinte. Vérifier le lancement à partir de l’archive extraite. Publier seulement après ces contrôles.
+Créer une release v0.2.0 en brouillon et joindre Grabbit-0.2.0-windows-x64.zip et son fichier .sha256. Pour une version signée, signer l’exécutable avant la création du ZIP et recalculer l’empreinte. Vérifier le lancement à partir de l’archive extraite. Publier seulement après ces contrôles.
 
 ## Tests
 
@@ -34,6 +34,15 @@ La même méthode avec src/review.js permet de contrôler les mouvements, l’hi
 
 Le script scripts/Grabbit.iss cible Inno Setup 7.1.1 x64. Lancer `.\scripts\installer.ps1` avec ISCC.exe dans le PATH ou fournir son chemin via -Compiler. Le script récupère le programme d’amorçage de WebView2 depuis Microsoft et vérifie sa signature. La compilation produit le programme Setup et son empreinte dans dist.
 
-Pour chaque version, publier le ZIP portable puis mettre à jour Version, Digest et ExternalSize dans le fichier ISS et le nom de sortie dans installer.ps1. Le téléchargement et la vérification SHA-256 du ZIP se font pendant l’installation. Le programme installé garde son fonctionnement local.
+Pour chaque version, préparer le ZIP portable puis mettre à jour Version, Digest et ExternalSize dans le fichier ISS et le nom de sortie dans installer.ps1. Le téléchargement et la vérification SHA-256 du ZIP se font pendant l’installation. Les mises à jour automatiques consultent GitHub par défaut.
 
 Les illustrations de la documentation sont régénérées par `python scripts/docs_art.py`. Les guides anglais et français se trouvent dans guide et guide/fr.
+
+## Distribuer une mise à jour
+
+1. Incrémenter la version dans Cargo, les ressources Windows, les scripts de packaging, l’interface et la documentation. Conserver le format X.Y.Z et vérifier la liste des fichiers de src/update.ps1. Les clients existants remplacent uniquement les fichiers qu’ils connaissent.
+2. Construire le ZIP final. Adapter les notes JSON par langue, puis lancer `./scripts/sign-release.ps1 -NotesFile docs/updates-0.2.0.json` en adaptant le chemin. Ne plus modifier le ZIP après la signature.
+3. La signature officielle nécessite le conteneur Windows local Grabbit.Release.v1 correspondant à src/release.pub. Ne jamais publier de clé privée. En cas de perte, les anciens clients devront installer manuellement une version avec une nouvelle clé. Les forks doivent adapter la source des mises à jour et leur clé avant distribution.
+4. Vérifier le brouillon avec les cinq fichiers attendus, le ZIP et l’installateur accompagnés de leurs deux empreintes, et Grabbit-update.txt. Publier la version stable vX.Y.Z comme dernière version GitHub. Tester le lien releases/latest/download/Grabbit-update.txt et l’installation.
+
+Pour contrôler le moteur dans un environnement temporaire, lancer `pwsh -File tests/updates.ps1`. Pour contrôler les langues avec Playwright et Edge, lancer `node tests/languages.cjs`. Le test d’interface simule les réponses du moteur.
