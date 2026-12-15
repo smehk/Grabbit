@@ -6,9 +6,9 @@
 
 ## Installer ou utiliser le ZIP
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
 
-1. **Installateur** — Ouvre le fichier Setup. Choisis le dossier, puis coche les raccourcis souhaités. Le menu Démarrer est coché par défaut. Une connexion est nécessaire pour télécharger Grabbit et, si besoin, WebView2.
+1. **Installateur** — Ouvre le fichier Setup. Choisis la langue et le dossier, puis les modules facultatifs et les raccourcis. Le menu Démarrer est coché par défaut. Une connexion est nécessaire pour télécharger Grabbit et, si besoin, WebView2.
 2. **Alternative portable** — Clique droit sur le ZIP → **Extraire tout**. Ouvre le dossier extrait et lance **Grabbit.exe**. Conserve le dossier tools et la DLL à côté de lui. [Obtenir WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) si nécessaire.
 
 ## Langue et mises à jour
@@ -21,7 +21,9 @@ Si tu utilises la 0.1.0, ferme Grabbit et installe la 0.3.1 manuellement une foi
 
 ## Installer uniquement les outils utiles
 
-Le téléchargement de base pèse **166 Mo**. Ouvre un outil et clique sur **Installer**. Tu peux suivre la progression ou changer d’onglet. Grabbit récupère le module sur GitHub sans ouvrir le navigateur. Tes médias restent sur ton PC.
+Le téléchargement de base pèse **166 Mo**. Pour télécharger uniquement des médias, laisse les deux cases décochées. Coche **FFprobe** pour le montage ou **Whisper Base** pour la transcription hors ligne. Les modules déjà présents sont conservés.
+
+Tu peux aussi cliquer sur **Installer** dans un outil plus tard et changer d’onglet pendant le téléchargement. Grabbit récupère le module sur GitHub sans ouvrir le navigateur. Tes médias restent sur ton PC.
 
 | Module | Téléchargement | Sur disque | Utilisation |
 | --- | ---: | ---: | --- |
@@ -104,7 +106,7 @@ Ouvre une piste stéréo. **Centre** additionne les canaux et **Côtés** utilis
 Les fichiers sont non signés. Compare le résultat de PowerShell au fichier .sha256 correspondant de la [version GitHub](https://github.com/smehk/Grabbit/releases/tag/v0.3.1).
 
 ```powershell
-Get-FileHash .\Grabbit-0.3.1-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.3.1-Setup-r2-x64.exe -Algorithm SHA256
 Get-FileHash .\Grabbit-0.3.1-core-x64.zip -Algorithm SHA256
 ```
 

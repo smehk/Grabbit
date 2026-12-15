@@ -20,7 +20,7 @@ La signature du manifeste ne signe pas les exécutables pour Windows. La premiè
 
 ## Modules facultatifs
 
-Seul un clic sur Installer déclenche le téléchargement du module depuis la version GitHub indiquée dans src/module.ps1. Ce choix est indépendant des mises à jour automatiques. Le moteur accepte deux identifiants fixes, limite la taille téléchargée et vérifie les empreintes SHA-256 avant installation. Pour FFprobe, il contrôle le ZIP puis le fichier extrait. Les modules résident dans le dossier tools de la copie utilisée. Ne partage pas ce dossier en écriture avec des utilisateurs non fiables.
+Le programme d’installation télécharge les modules cochés depuis GitHub et vérifie leur empreinte SHA-256. Les cases sont décochées par défaut pour une nouvelle installation. Dans Grabbit, le bouton Installer télécharge le module depuis la même source. Ce choix est indépendant des mises à jour automatiques. Le moteur accepte deux identifiants fixes, limite la taille téléchargée et vérifie les empreintes SHA-256 avant installation. Pour FFprobe, le moteur intégré contrôle le ZIP puis le fichier extrait. Les modules résident dans le dossier tools de la copie utilisée. Ne partage pas ce dossier en écriture avec des utilisateurs non fiables.
 
 ## Limites
 

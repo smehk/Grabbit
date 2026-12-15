@@ -6,9 +6,9 @@
 
 ## Install or run the portable version
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
 
-- **Setup** — Run the installer, select a folder and choose your shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
+- **Setup** — Choose your language and folder, then select any optional modules and shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
 - **Portable** — Right-click the ZIP → **Extract All**. Open the extracted folder and run **Grabbit.exe**. Keep the tools folder and DLL next to it. [Get WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
 
 ## Language and updates
@@ -21,7 +21,9 @@ If you have 0.1.0, close it and install 0.3.1 manually once.
 
 ## Install only what you use
 
-The base download is **166 MB**. Open an editing tool and click **Install**. Follow the progress in Grabbit or switch to another tab. No browser opens. The module comes from GitHub, and your media stays local.
+The base download is **166 MB**. Leave both boxes unchecked if you only want to download media. Select **FFprobe** for editing or **Whisper Base** for offline transcription. Setup keeps existing modules.
+
+You can also click **Install** in any tool later and switch tabs during the download. No browser opens. The module comes from GitHub, and your media stays local.
 
 | Module | Download | On disk | Used for |
 | --- | ---: | ---: | --- |
@@ -106,7 +108,7 @@ Open a stereo file. **Centre** sums the channels and **Côtés** uses their diff
 The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.3.1).
 
 ```powershell
-Get-FileHash .\Grabbit-0.3.1-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.3.1-Setup-r2-x64.exe -Algorithm SHA256
 Get-FileHash .\Grabbit-0.3.1-core-x64.zip -Algorithm SHA256
 ```
 

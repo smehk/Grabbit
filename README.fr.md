@@ -5,7 +5,7 @@
 <p align="center"><strong>Télécharge plusieurs vidéos à la fois. Modifie tes fichiers sur ton PC.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
   <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
   <a href="guide/fr/README.md"><img src="docs/art/guide-fr.svg" width="187" alt="Guide"></a>
 </p>
@@ -48,7 +48,7 @@
 <details>
 <summary>Installation et version portable</summary>
 
-**Installateur** — Choisis la langue et les raccourcis. Le programme télécharge Grabbit et installe WebView2 si nécessaire.
+**Installateur** — Choisis la langue, les modules et les raccourcis. Le programme télécharge Grabbit et installe WebView2 si nécessaire.
 
 **ZIP portable** — Extrais le dossier complet et ouvre **Grabbit.exe**. Garde les fichiers ensemble. WebView2 est requis.
 
@@ -57,7 +57,7 @@
 <details>
 <summary>Modules et espace disque</summary>
 
-Ouvre un outil et clique sur **Installer**. Tu peux supprimer ou réinstaller chaque module dans **Réglages → Modules**.
+Coche les modules pendant l’installation ou clique sur **Installer** dans l’outil voulu. Tu peux supprimer ou réinstaller chaque module dans **Réglages → Modules**.
 
 | Module | Téléchargement | Sur le disque | Utilisation |
 | --- | ---: | ---: | --- |

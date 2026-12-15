@@ -3,6 +3,10 @@
 #define Digest "b306449660cd06d4da5f9426889853fa5907171786093c18f895ae87a97fcf42"
 #define Runtime "..\.build\installer\MicrosoftEdgeWebview2Setup.exe"
 
+#define ModulesURL "https://github.com/smehk/Grabbit/releases/download/v0.3.0/"
+#define ProbeHash "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+#define ModelHash "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+
 [Setup]
 AppId=Grabbit.smehk
 AppName=Grabbit
@@ -19,7 +23,7 @@ WizardStyle=modern dynamic
 SetupIconFile=..\assets\grabbit.ico
 UninstallDisplayIcon={app}\Grabbit\Grabbit.exe
 OutputDir=..\dist
-OutputBaseFilename=Grabbit-{#Version}-Setup-x64
+OutputBaseFilename=Grabbit-{#Version}-Setup-r2-x64
 ArchiveExtraction=auto
 Compression=lzma2
 SolidCompression=yes
@@ -133,6 +137,91 @@ ru.RuntimeError=Не удалось установить WebView2. Провер�
 ru.Updates=Автоматические обновления
 ru.Github=Автоматические обновления связываются с GitHub.
 
+en.OptTitle=Optional modules
+en.OptLater=You can also install these later in Settings → Modules.
+en.OptProbe=Reads media details so you can convert, compress, trim, create GIFs and separate audio tracks.
+en.OptWhisper=Turns speech into text or subtitles on your PC, even offline.
+en.OptBase=Neither module is needed to download videos or audio.
+en.OptInstalled=Already installed
+en.OptUnit=MB
+fr.OptTitle=Modules facultatifs
+fr.OptLater=Tu pourras aussi les installer dans Réglages → Modules.
+fr.OptProbe=Analyse tes fichiers pour les convertir, les compresser, les découper, créer des GIF et séparer les pistes audio.
+fr.OptWhisper=Transforme la parole en texte ou en sous-titres sur ton PC, même hors ligne.
+fr.OptBase=Tu peux télécharger des vidéos et de l’audio sans ces modules.
+fr.OptInstalled=Déjà installé
+fr.OptUnit=Mo
+de.OptTitle=Optionale Module
+de.OptLater=Auch später unter Einstellungen → Module verfügbar.
+de.OptProbe=Analysiert Medien zum Konvertieren, Komprimieren, Schneiden, Erstellen von GIFs und Trennen von Tonspuren.
+de.OptWhisper=Wandelt Sprache auf deinem PC in Text oder Untertitel um, auch offline.
+de.OptBase=Für Video- und Audiodownloads sind keine Module nötig.
+de.OptInstalled=Bereits installiert
+de.OptUnit=MB
+es.OptTitle=Módulos opcionales
+es.OptLater=También puedes instalarlos en Ajustes → Módulos.
+es.OptProbe=Analiza archivos para convertir, comprimir, recortar, crear GIF y separar pistas de audio.
+es.OptWhisper=Convierte voz en texto o subtítulos en tu PC, incluso sin conexión.
+es.OptBase=No necesitas estos módulos para descargar vídeo o audio.
+es.OptInstalled=Ya instalado
+es.OptUnit=MB
+it.OptTitle=Moduli facoltativi
+it.OptLater=Puoi installarli anche da Impostazioni → Moduli.
+it.OptProbe=Analizza i file per convertirli, comprimerli, tagliarli, creare GIF e separare le tracce audio.
+it.OptWhisper=Trasforma la voce in testo o sottotitoli sul PC, anche offline.
+it.OptBase=Puoi scaricare video e audio senza questi moduli.
+it.OptInstalled=Già installato
+it.OptUnit=MB
+pt.OptTitle=Módulos opcionais
+pt.OptLater=Instale também em Configurações → Módulos.
+pt.OptProbe=Analisa arquivos para converter, comprimir, cortar, criar GIFs e separar faixas de áudio.
+pt.OptWhisper=Transforma a fala em texto ou legendas no PC, mesmo sem internet.
+pt.OptBase=Você pode baixar vídeos e áudios sem estes módulos.
+pt.OptInstalled=Já instalado
+pt.OptUnit=MB
+zh.OptTitle=可选模块
+zh.OptLater=稍后也可在“设置 → 模块”中安装。
+zh.OptProbe=分析媒体文件，用于转换、压缩、剪辑、制作 GIF 和分离音轨。
+zh.OptWhisper=在本机将语音转为文字或字幕，离线也能使用。
+zh.OptBase=下载视频或音频无需安装这些模块。
+zh.OptInstalled=已安装
+zh.OptUnit=MB
+ja.OptTitle=オプションのモジュール
+ja.OptLater=後から「設定 → モジュール」でもインストールできます。
+ja.OptProbe=メディアを解析し、変換、圧縮、カット、GIF 作成、音声分離を可能にします。
+ja.OptWhisper=PC 上で音声をテキストや字幕に変換します。オフラインでも利用できます。
+ja.OptBase=動画や音声のダウンロードにはどちらも不要です。
+ja.OptInstalled=インストール済み
+ja.OptUnit=MB
+ko.OptTitle=선택 모듈
+ko.OptLater=나중에 설정 → 모듈에서도 설치할 수 있습니다.
+ko.OptProbe=파일을 분석하여 변환, 압축, 자르기, GIF 만들기 및 오디오 분리를 지원합니다.
+ko.OptWhisper=오프라인에서도 PC에서 음성을 텍스트 또는 자막으로 변환합니다.
+ko.OptBase=동영상이나 오디오 다운로드에는 모듈이 필요하지 않습니다.
+ko.OptInstalled=이미 설치됨
+ko.OptUnit=MB
+ar.OptTitle=وحدات اختيارية
+ar.OptLater=يمكنك تثبيتها لاحقًا من الإعدادات ← الوحدات.
+ar.OptProbe=يحلّل الملفات لتحويلها وضغطها وقصّها وإنشاء صور GIF وفصل المسارات الصوتية.
+ar.OptWhisper=يحوّل الكلام إلى نص أو ترجمات على جهازك حتى من دون إنترنت.
+ar.OptBase=يمكنك تنزيل الفيديو والصوت دون هذه الوحدات.
+ar.OptInstalled=مثبّت مسبقًا
+ar.OptUnit=MB
+hi.OptTitle=वैकल्पिक मॉड्यूल
+hi.OptLater=इन्हें बाद में सेटिंग → मॉड्यूल से भी इंस्टॉल कर सकते हैं।
+hi.OptProbe=फ़ाइल का विश्लेषण करके रूपांतरण, संपीड़न, कटिंग, GIF बनाने और ऑडियो ट्रैक अलग करने में मदद करता है।
+hi.OptWhisper=आपके पीसी पर ऑफ़लाइन भी आवाज़ को टेक्स्ट या सबटाइटल में बदलता है।
+hi.OptBase=वीडियो या ऑडियो डाउनलोड करने के लिए इनकी ज़रूरत नहीं है।
+hi.OptInstalled=पहले से इंस्टॉल है
+hi.OptUnit=MB
+ru.OptTitle=Дополнительные модули
+ru.OptLater=Их можно установить позже в разделе «Настройки → Модули».
+ru.OptProbe=Анализирует файлы для конвертации, сжатия, обрезки, создания GIF и разделения звука.
+ru.OptWhisper=Преобразует речь в текст или субтитры на вашем ПК даже без интернета.
+ru.OptBase=Для скачивания видео и аудио эти модули не нужны.
+ru.OptInstalled=Уже установлен
+ru.OptUnit=МБ
+
 [Tasks]
 Name: "startmenu"; Description: "{cm:StartShortcut}"; GroupDescription: "{cm:Shortcuts}"
 Name: "desktopicon"; Description: "{cm:DesktopShortcut}"; GroupDescription: "{cm:Shortcuts}"; Flags: unchecked
@@ -152,6 +241,9 @@ Type: files; Name: "{app}\Grabbit\language.ini"
 Source: "{#Runtime}"; Flags: dontcopy
 Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361546503; Flags: external download extractarchive recursesubdirs ignoreversion
 
+Source: "{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip"; DestDir: "{app}\Grabbit\tools"; Hash: "5d4f09300433285438ed5282612ff6c338c9f2ec67d2801f8b9865077b7a5e94"; ExternalSize: 230862848; Flags: external download extractarchive recursesubdirs ignoreversion; Check: NeedProbe
+Source: "{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin"; DestDir: "{app}\Grabbit\tools"; Hash: "{#ModelHash}"; ExternalSize: 147951465; Flags: external download ignoreversion; Check: NeedWhisper
+
 [Icons]
 Name: "{userprograms}\Grabbit"; Filename: "{app}\Grabbit\Grabbit.exe"; WorkingDir: "{app}\Grabbit"; Tasks: startmenu
 Name: "{userdesktop}\Grabbit"; Filename: "{app}\Grabbit\Grabbit.exe"; WorkingDir: "{app}\Grabbit"; Tasks: desktopicon
@@ -160,6 +252,96 @@ Name: "{userdesktop}\Grabbit"; Filename: "{app}\Grabbit\Grabbit.exe"; WorkingDir
 Filename: "{app}\Grabbit\Grabbit.exe"; Description: "{cm:LaunchProgram,Grabbit}"; Flags: postinstall nowait skipifsilent
 
 [Code]
+var
+  ModulesPage: TWizardPage;
+  ProbeBox, WhisperBox: TNewCheckBox;
+  ProbeWanted, WhisperWanted: Boolean;
+
+function AddLabel(Y, Indent: Integer; Text: String): Integer;
+var
+  L: TNewStaticText;
+begin
+  L := TNewStaticText.Create(ModulesPage);
+  L.Parent := ModulesPage.Surface;
+  L.Left := ScaleX(Indent);
+  L.Top := Y;
+  L.Width := ModulesPage.SurfaceWidth - L.Left;
+  L.AutoSize := False;
+  L.WordWrap := True;
+  L.Caption := Text;
+  L.AdjustHeight;
+  Result := L.Top + L.Height;
+end;
+
+function AddModule(var Box: TNewCheckBox; Y: Integer; Text: String): Integer;
+begin
+  Box := TNewCheckBox.Create(ModulesPage);
+  Box.Parent := ModulesPage.Surface;
+  Box.SetBounds(0, Y, ModulesPage.SurfaceWidth, ScaleY(22));
+  Box.Font.Style := [fsBold];
+  Result := AddLabel(Y + Box.Height, 19, Text) + ScaleY(14);
+end;
+
+procedure InitializeWizard;
+var
+  Y: Integer;
+  Choice: String;
+begin
+  ModulesPage := CreateCustomPage(wpSelectDir, CustomMessage('OptTitle'), CustomMessage('OptLater'));
+  Y := AddModule(ProbeBox, 0, CustomMessage('OptProbe'));
+  Y := AddModule(WhisperBox, Y, CustomMessage('OptWhisper'));
+  Y := AddLabel(Y, 0, CustomMessage('OptBase'));
+  Choice := Lowercase(ExpandConstant('{param:MODULES|}'));
+  ProbeWanted := (Choice = 'probe') or (Choice = 'both');
+  WhisperWanted := (Choice = 'whisper') or (Choice = 'both');
+  ProbeBox.Checked := ProbeWanted;
+  WhisperBox.Checked := WhisperWanted;
+end;
+
+function Present(Name, Digest: String): Boolean;
+var
+  Path: String;
+begin
+  Path := AddBackslash(WizardDirValue) + 'Grabbit\tools\' + Name;
+  Result := False;
+  if FileExists(Path) then
+    try
+      Result := CompareText(GetSHA256OfFile(Path), Digest) = 0;
+    except
+      Log('Could not verify ' + Name);
+    end;
+end;
+
+procedure Describe(Box: TNewCheckBox; Name, Size: String; Installed, Wanted: Boolean);
+begin
+  Box.Enabled := not Installed;
+  Box.Checked := Installed or Wanted;
+  if Installed then
+    Box.Caption := Name + '  —  ' + CustomMessage('OptInstalled')
+  else
+    Box.Caption := Name + '  —  ' + Size + ' ' + CustomMessage('OptUnit');
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = ModulesPage.ID then begin
+    if ProbeBox.Enabled then ProbeWanted := ProbeBox.Checked;
+    if WhisperBox.Enabled then WhisperWanted := WhisperBox.Checked;
+    Describe(ProbeBox, 'FFprobe', '95', Present('ffprobe.exe', '{#ProbeHash}'), ProbeWanted);
+    Describe(WhisperBox, 'Whisper Base', '148', Present('ggml-base.bin', '{#ModelHash}'), WhisperWanted);
+  end;
+end;
+
+function NeedProbe: Boolean;
+begin
+  Result := ProbeBox.Checked and ProbeBox.Enabled;
+end;
+
+function NeedWhisper: Boolean;
+begin
+  Result := WhisperBox.Checked and WhisperBox.Enabled;
+end;
+
 function AutoPreference(Param: String): String;
 begin
   if WizardIsTaskSelected('updates') then Result := '1' else Result := '0';

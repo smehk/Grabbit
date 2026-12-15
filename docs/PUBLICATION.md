@@ -55,3 +55,9 @@ La migration des clients 0.2.0 utilise une archive de 14 fichiers. Pour la recon
 Pour contrôler la gestion des modules, lancer node tests/modules.cjs avec Playwright et Edge. Le test Rust local_modules requiert ADDON_FIXTURES pointant vers les deux ressources. Le test publié contacte GitHub uniquement sur demande avec cargo test published_modules -- --ignored. Ces tests utilisent un répertoire tools neuf à côté du binaire de test.
 
 Pour contrôler le moteur dans un environnement temporaire, lancer `pwsh -File tests/updates.ps1`. Pour contrôler les langues avec Playwright et Edge, lancer `node tests/languages.cjs`. Le test d’interface simule les réponses du moteur.
+
+## Installateur 0.3.1 révision 2
+
+Le fichier Grabbit-0.3.1-Setup-r2-x64.exe utilise le paquet core existant. Il propose FFprobe et Whisper Base depuis les ressources de la version 0.3.0. Garder leurs empreintes synchronisées avec docs/moteurs.sha256 et src/module.ps1. Pour une installation silencieuse, /MODULES=probe, /MODULES=whisper ou /MODULES=both sélectionne les téléchargements additionnels. Sans ce paramètre, aucun module supplémentaire n’est demandé.
+
+Sur un compte de test sans installation existante, lancer tests/setup-modules.ps1 avec ISCC dans .build/installer/compiler et les deux ressources dans .build/modules. Le test local couvre les quatre choix et la réinstallation. L’option -Online utilise le véritable programme d’installation et télécharge les deux modules.
