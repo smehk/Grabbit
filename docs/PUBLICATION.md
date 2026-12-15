@@ -29,3 +29,11 @@ Le mode Cargo smoke est réservé aux essais. Il injecte src/smoke.js et utilise
 Pour les essais de charge, travailler dans une copie temporaire du projet. Copier tests/stress.js à la place de src/smoke.js dans cette copie, puis compiler avec cargo build --release --locked --features smoke. Lancer le binaire de contrôle accompagné des moteurs, de la DLL et des deux médias. Le dernier message report dans la trace contient le bilan JSON dans son champ text. Enregistrer ce champ dans .build/stress.json puis exécuter tests/verify_media.py avec le chemin du dossier de contrôle comme argument. Ce contrôle utilise Python, Pillow, FFmpeg et FFprobe.
 
 La même méthode avec src/review.js permet de contrôler les mouvements, l’historique et les lots rapprochés. Pour les captures, placer ce binaire dans .build/controle/check-identity.exe avec la DLL, créer captures et lancer tests/verify-window.ps1. Toujours reconstruire sans smoke pour une distribution.
+
+## Installateur Windows
+
+Le script scripts/Grabbit.iss cible Inno Setup 7.1.1 x64. Lancer `.\scripts\installer.ps1` avec ISCC.exe dans le PATH ou fournir son chemin via -Compiler. Le script récupère le programme d’amorçage de WebView2 depuis Microsoft et vérifie sa signature. La compilation produit le programme Setup et son empreinte dans dist.
+
+Pour chaque version, publier le ZIP portable puis mettre à jour Version, Digest et ExternalSize dans le fichier ISS et le nom de sortie dans installer.ps1. Le téléchargement et la vérification SHA-256 du ZIP se font pendant l’installation. Le programme installé garde son fonctionnement local.
+
+Les illustrations de la documentation sont régénérées par `python scripts/docs_art.py`. Les guides anglais et français se trouvent dans guide et guide/fr.

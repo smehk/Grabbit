@@ -1,69 +1,55 @@
+<p align="center"><img src="docs/grabbit.svg" width="960" alt="Grabbit"></p>
+
+<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
+
+<p align="center"><strong>Paste your links, pick a quality and download the whole batch.</strong></p>
+
 <p align="center">
-  <img src="docs/grabbit.svg" width="960" alt="Grabbit — le robot fête un téléchargement puis s’endort">
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
+  <a href="guide/README.md"><img src="docs/art/guide-en.svg" width="187" alt="User guide"></a>
 </p>
 
-<p align="center"><strong>Télécharge, coupe et convertis tes médias sur Windows.</strong><br>
-Interface en français · Portable x64 · Sans publicité · Traitement local</p>
+<p align="center"><sub>Windows x64 · French app interface · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.1.0">Release 0.1.0 &amp; checksums</a></sub></p>
 
-<p align="center">
-  <strong><a href="https://github.com/smehk/Grabbit/releases/latest/download/Grabbit-0.1.0-windows-x64.zip">↓ Télécharger Grabbit pour Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/smehk/Grabbit/releases/latest">Notes de version et SHA-256</a>
-  &nbsp; · &nbsp; <a href="docs/LIRE-MOI.txt">Guide</a>
-</p>
+## Choose your setup
 
-## Ton premier téléchargement
-
-1. Extrais le ZIP avec **Extraire tout**. Garde le dossier `tools` et `WebView2Loader.dll` à côté de `Grabbit.exe`.
-2. Ouvre **Grabbit.exe** et colle un ou plusieurs liens, un par ligne.
-3. Choisis le format, la qualité et le dossier du lot. Clique sur **Grab**.
-
-La file affiche la progression de chaque transfert. Tu peux mettre le lot en pause, l’annuler ou choisir une qualité différente pour chaque vidéo. Si tu relances Grabbit, tu retrouves la fenêtre ouverte.
-
-![Fenêtre principale de Grabbit avec les sélecteurs de format, de qualité et de destination](docs/accueil.png)
-
-## Six outils pour tes fichiers
-
-| Outil | Ce que tu peux faire |
+| Method | How to start |
 | --- | --- |
-| Convertir | Changer de format ou extraire la piste audio. |
-| Compresser | Saisir une taille cible en Mo et choisir la vitesse d’encodage. |
-| Couper | Retirer une scène au milieu, couper le son d’un passage ou recadrer la vidéo. |
-| Créer un GIF | Choisir un extrait, sa largeur et sa cadence. |
-| Transcrire | Produire du texte ou des sous-titres SRT avec Whisper Base, sur ton PC. |
-| Séparer | Extraire le centre ou les côtés d’une piste stéréo. La voix peut rester audible dans les deux pistes. |
+| [**Windows installer**](https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe) | Run Setup and choose desktop and Start menu shortcuts. It downloads 408 MB and installs WebView2 if needed. |
+| [**Portable ZIP**](https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip) | Extract the entire archive and open **Grabbit.exe**. Keep the files together. Requires WebView2. |
 
-**Astuce de montage** — Survole la ligne de temps et tourne la molette pour avancer ou reculer de 10 ms. Maintiens Maj pour passer à 1 ms ou Ctrl pour passer à 1 seconde.
+## Six tools that run on your PC
 
-## Ce qui reste sur le PC
-
-Le collage d’un lien ne déclenche aucune requête de téléchargement. Quand tu lances un transfert, yt-dlp contacte le site et les services nécessaires à la livraison du média. Les redirections et les serveurs de diffusion dépendent de la plateforme. Les fichiers locaux et les transcriptions sont traités sur le PC. L’historique et la lecture du presse-papiers sont facultatifs.
-
-Grabbit nécessite Windows x64 et Microsoft Edge WebView2. La version portable est non signée. Vérifie l’empreinte du ZIP avant extraction. Les formats et les qualités disponibles varient selon la source. Utilise uniquement des médias que tu es autorisé à télécharger et à modifier.
+<table>
+<tr>
+<td align="center" width="33%"><a href="guide/README.md#convert"><img src="docs/art/convert.svg" alt="Convert"><br><strong>Convert</strong></a><br><sub>Save a video’s audio track</sub></td>
+<td align="center" width="33%"><a href="guide/README.md#compress"><img src="docs/art/compress.svg" alt="Compress"><br><strong>Compress</strong></a><br><sub>Set a target size in MB</sub></td>
+<td align="center" width="33%"><a href="guide/README.md#trim"><img src="docs/art/trim.svg" alt="Trim"><br><strong>Trim</strong></a><br><sub>Cut or mute a scene</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="guide/README.md#gif"><img src="docs/art/gif.svg" alt="Make a GIF"><br><strong>Make a GIF</strong></a><br><sub>Loop a short clip</sub></td>
+<td align="center" width="33%"><a href="guide/README.md#transcribe"><img src="docs/art/transcribe.svg" alt="Transcribe"><br><strong>Transcribe</strong></a><br><sub>Generate subtitles offline</sub></td>
+<td align="center" width="33%"><a href="guide/README.md#split"><img src="docs/art/split.svg" alt="Split stereo"><br><strong>Split stereo</strong></a><br><sub>Keep the center or the sides</sub></td>
+</tr>
+</table>
 
 <details>
-<summary>Vérifier le téléchargement avec PowerShell</summary>
+<summary>Preview the download window</summary>
 
-Dans le dossier contenant le ZIP, exécute cette commande et compare le résultat au fichier SHA-256 de la version.
+![Grabbit](docs/accueil.png)
 
-```powershell
-Get-FileHash .\Grabbit-0.1.0-windows-x64.zip -Algorithm SHA256
-```
 </details>
 
 <details>
-<summary>Réveiller le robot</summary>
+<summary>Wake the robot</summary>
 
-<p align="center"><img src="docs/arcade.gif" width="260" alt="Le robot se relève en prenant appui sur sa main, saute et sourit."></p>
+<p align="center"><img src="docs/arcade.gif" width="260" alt="Grabbit"></p>
 
-Clique sur le robot pour le faire sourire. Tu peux désactiver ses animations dans les réglages.
 </details>
 
-## Construire et vérifier
+Local files stay on your PC. Downloads contact the source and its delivery services. Only download media you have permission to use.
 
-Le moteur est écrit en Rust. L’interface et les dessins sont intégrés à l’exécutable. Les archives de code source ne contiennent pas les moteurs multimédias.
+[Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
 
-[Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [Sécurité](SECURITY.md) · [Composants tiers](docs/NOTICE.txt)
-
-Grabbit est distribué sous [GPLv3](LICENSE). Les composants tiers conservent leurs licences respectives.
-
-<sub>Inspiré par <a href="https://cobalt.tools/">Cobalt</a> et <a href="https://yoink.tools/">Yoink</a>.</sub>
+<sub>Inspired by <a href="https://cobalt.tools/">Cobalt</a> and <a href="https://yoink.tools/">Yoink</a>.</sub>

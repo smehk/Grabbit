@@ -1,0 +1,92 @@
+<p align="center"><img src="../docs/grabbit.svg" width="960" alt="Grabbit"></p>
+
+[← Home](../README.md) · [Français](fr/README.md)
+
+# Grabbit user guide
+
+## Install or run the portable version
+
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.1.0/Grabbit-0.1.0-windows-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
+
+- **Setup** — Run the installer, select a folder and choose your shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
+- **Portable** — Right-click the ZIP → **Extract All**. Open the extracted folder and run **Grabbit.exe**. Keep the tools folder and DLL next to it. [Get WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
+
+## Download a batch
+
+![Grabbit](../docs/accueil.png)
+
+The app uses French labels.
+
+1. Paste one link per line. Enable **Inclure les playlists** only for complete playlists.
+2. Pick **Vidéo** (video), **Audio** or **Sans son** (muted), quality and one folder for the batch.
+3. Click **Grab**. Track or pause transfers in the queue. Resume support depends on the site.
+4. Save frequent folders under **Réglages → Téléchargements**.
+
+## Edit a local file
+
+Drop a file into a tool. Click **Exporter…** and choose a new name before switching tools. Unsaved edits are discarded.
+
+<a id="convert"></a>
+
+### Convert
+
+<img src="../docs/art/convert.svg" width="190" alt="Convert">
+
+Pick **Audio → MP3** to extract audio from a video. For a still frame, choose **Image → PNG**.
+
+<a id="compress"></a>
+
+### Compress
+
+<img src="../docs/art/compress.svg" width="190" alt="Compress">
+
+Type your target size in MB, for example **20**. If the video cannot fit, increase the limit or shorten the clip.
+
+<a id="trim"></a>
+
+### Trim and mute
+
+<img src="../docs/art/trim.svg" width="190" alt="Trim and mute">
+
+Move to 2 s and click **Marquer un point**. Move to 4 s, then choose **Retirer le passage** to remove the scene or **Couper le son** to mute it. Click a range below the timeline to undo that edit.
+
+| On the timeline | Step |
+| --- | --- |
+| Wheel | 10 ms |
+| Shift + wheel | 1 ms |
+| Ctrl + wheel | 1 s |
+
+<a id="gif"></a>
+
+### Make a GIF
+
+<img src="../docs/art/gif.svg" width="190" alt="Make a GIF">
+
+Choose a three-second clip, 15 fps and a width of 480 px. Lower the width or frame rate for a smaller file. GIFs have no audio.
+
+<a id="transcribe"></a>
+
+### Transcribe
+
+<img src="../docs/art/transcribe.svg" width="190" alt="Transcribe">
+
+Select the spoken language. Choose **TXT** for a transcript or **SRT** for timed subtitles. Whisper Base runs locally. Review the result for errors.
+
+<a id="split"></a>
+
+### Split stereo
+
+<img src="../docs/art/split.svg" width="190" alt="Split stereo">
+
+Open a stereo file. **Centre** sums the channels and **Côtés** uses their difference. Vocals and instruments may still overlap.
+
+## Verify and uninstall
+
+The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.1.0).
+
+```powershell
+Get-FileHash .\Grabbit-0.1.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.1.0-windows-x64.zip -Algorithm SHA256
+```
+
+Close Grabbit. For Setup, use **Windows Settings → Apps → Installed apps → Grabbit → Uninstall**. For the ZIP, save any media you need and remove the extracted folder. Preferences may remain in your Windows profile.
