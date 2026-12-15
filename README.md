@@ -2,7 +2,7 @@
 
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
-<p align="center"><strong>Paste your links, pick a quality and download the whole batch.</strong></p>
+<p align="center"><strong>Download videos in batches. Edit files on your PC.</strong></p>
 
 <p align="center">
   <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
@@ -10,18 +10,11 @@
   <a href="guide/README.md"><img src="docs/art/guide-en.svg" width="187" alt="User guide"></a>
 </p>
 
-<p align="center"><sub>Windows x64 · 12 languages · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.3.1">Release 0.3.1 &amp; checksums</a></sub></p>
+<p align="center"><sub>Windows x64 · 12 languages · 166 MB</sub></p>
 
-## Choose your setup
+<p align="center">Paste your links → Pick the quality and folder → Click <b>Grab</b></p>
 
-| Method | How to start |
-| --- | --- |
-| [**Windows installer**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe) | Run Setup and choose your language, desktop and Start menu shortcuts. It downloads 166 MB and installs WebView2 if needed. |
-| [**Portable ZIP**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip) | Extract the entire archive and open **Grabbit.exe**. Keep the files together. Requires WebView2. |
-
-## Six tools that run on your PC
-
-Choose **Install** when you open a tool. Whisper Base (148 MB) handles transcription. The other five tools share FFprobe (95 MB download). Manage both in **Settings → Modules**.
+## Six tools on your PC
 
 <table>
 <tr>
@@ -50,10 +43,40 @@ Choose **Install** when you open a tool. Whisper Base (148 MB) handles transcrip
 
 </details>
 
-Automatic updates check GitHub on startup. Turn them off in **Settings** to check manually. Upgrade from 0.1.0 once using Setup or the ZIP.
+## More details
 
-Local files stay on your PC. Downloads contact the source and its delivery services. Only download media you have permission to use.
+<details>
+<summary>Setup and portable ZIP</summary>
 
-[Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
+**Installer** — Choose your language and shortcuts. Setup downloads Grabbit and installs WebView2 if needed.
+
+**Portable ZIP** — Extract the entire folder and open **Grabbit.exe**. Keep the files together. WebView2 is required.
+
+</details>
+
+<details>
+<summary>Modules and disk space</summary>
+
+Open a tool and click **Install**. Remove or reinstall modules in **Settings → Modules**.
+
+| Module | Download | On disk | Used for |
+| --- | ---: | ---: | --- |
+| Whisper Base | 148 MB | 148 MB | Transcription and subtitles |
+| FFprobe | 95 MB | 231 MB | The other five tools |
+
+</details>
+
+<details>
+<summary>Privacy and updates</summary>
+
+Your media stays on your PC. Downloads contact the original site and its delivery services. Only download media you have permission to use.
+
+Grabbit contacts GitHub to install modules and check for updates at startup. Turn off **Automatic updates** in **Settings → Appearance** to check manually.
+
+On 0.1.0, install the new version manually. On 0.2.0, automatic updates go through 0.3.0 and keep your modules.
+
+</details>
+
+[Release and checksums](https://github.com/smehk/Grabbit/releases/tag/v0.3.1) · [Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
 
 <sub>Inspired by <a href="https://cobalt.tools/">Cobalt</a> and <a href="https://yoink.tools/">Yoink</a>.</sub>

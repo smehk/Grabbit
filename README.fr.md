@@ -2,7 +2,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
-<p align="center"><strong>Colle tes liens, choisis la qualité et lance tout le lot.</strong></p>
+<p align="center"><strong>Télécharge plusieurs vidéos à la fois. Modifie tes fichiers sur ton PC.</strong></p>
 
 <p align="center">
   <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
@@ -10,18 +10,11 @@
   <a href="guide/fr/README.md"><img src="docs/art/guide-fr.svg" width="187" alt="Guide"></a>
 </p>
 
-<p align="center"><sub>Windows x64 · 12 langues · <a href="https://github.com/smehk/Grabbit/releases/tag/v0.3.1">Version 0.3.1 et empreintes</a></sub></p>
+<p align="center"><sub>Windows x64 · 12 langues · 166 Mo</sub></p>
 
-## Deux façons de démarrer
-
-| Installation | Comment démarrer |
-| --- | --- |
-| [**Installateur**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-x64.exe) | Lance le fichier EXE et choisis ta langue et les raccourcis Bureau et menu Démarrer. Il télécharge 166 Mo et installe WebView2 si nécessaire. |
-| [**ZIP portable**](https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip) | Extrais tout le dossier puis ouvre **Grabbit.exe**. Garde les fichiers ensemble. WebView2 requis. |
+<p align="center">Colle tes liens → Choisis la qualité et le dossier → Clique sur <b>Grab</b></p>
 
 ## Six outils sur ton PC
-
-Clique sur **Installer** à l’ouverture d’un outil. Whisper Base (148 Mo) sert à la transcription. Les cinq autres outils partagent FFprobe (95 Mo à télécharger). Gère les deux dans **Réglages → Modules**.
 
 <table>
 <tr>
@@ -50,8 +43,38 @@ Clique sur **Installer** à l’ouverture d’un outil. Whisper Base (148 Mo) se
 
 </details>
 
-Grabbit consulte GitHub au démarrage. Désactive les mises à jour automatiques dans **Réglages** pour passer en mode manuel. Depuis la 0.1.0, installe cette version une première fois avec le programme d’installation ou le ZIP.
+## Pour aller plus loin
 
-Les fichiers locaux restent sur ton PC. Les téléchargements contactent la source et ses services de diffusion. Utilise des médias que tu es autorisé à télécharger.
+<details>
+<summary>Installation et version portable</summary>
 
-[Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)
+**Installateur** — Choisis la langue et les raccourcis. Le programme télécharge Grabbit et installe WebView2 si nécessaire.
+
+**ZIP portable** — Extrais le dossier complet et ouvre **Grabbit.exe**. Garde les fichiers ensemble. WebView2 est requis.
+
+</details>
+
+<details>
+<summary>Modules et espace disque</summary>
+
+Ouvre un outil et clique sur **Installer**. Tu peux supprimer ou réinstaller chaque module dans **Réglages → Modules**.
+
+| Module | Téléchargement | Sur le disque | Utilisation |
+| --- | ---: | ---: | --- |
+| Whisper Base | 148 Mo | 148 Mo | Transcription et sous-titres |
+| FFprobe | 95 Mo | 231 Mo | Les cinq autres outils |
+
+</details>
+
+<details>
+<summary>Confidentialité et mises à jour</summary>
+
+Tes médias restent sur ton PC. Les téléchargements contactent les sites sources et leurs services de diffusion. Utilise uniquement des médias que tu es autorisé à télécharger.
+
+Grabbit contacte GitHub pour installer les modules et vérifier les mises à jour au démarrage. Décoche **Mises à jour automatiques** dans **Réglages → Apparence** pour vérifier manuellement.
+
+Depuis la 0.1.0, installe la nouvelle version manuellement. Depuis la 0.2.0, la mise à jour automatique passe par la 0.3.0 et conserve les modules.
+
+</details>
+
+[Version et empreintes](https://github.com/smehk/Grabbit/releases/tag/v0.3.1) · [Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)
