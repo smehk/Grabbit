@@ -109,6 +109,7 @@ function navigate(n){
  }
  if(downloading){resetSource();input.focus({preventScroll:true})}
  else render(n)
+ window.addons?.tool(n)
  window.scrollTo(0,0)
 }
 home.setAttribute('aria-current','page')
@@ -212,6 +213,7 @@ form.onsubmit=async e=>{
  e.preventDefault()
  const result=$('#out')
  if(running){result.textContent='Un export est déjà en cours.';return}
+ if(window.addons?.missing(index))return
  if(!files.length){result.textContent='Choisis un fichier local.';return}
  const file=files[0],vals={}
  for(const l of form.querySelectorAll('label')){

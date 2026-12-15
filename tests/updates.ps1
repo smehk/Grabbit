@@ -9,8 +9,8 @@ $env:GRABBIT_RESTART='0'
 $worker=[IO.File]::ReadAllText("$PWD\src\update.ps1")
 $rsa=[Security.Cryptography.RSACryptoServiceProvider]::new(3072)
 $rsa.PersistKeyInCsp=$false
-$worker=$worker.Replace('__PUBLIC_KEY__',$rsa.ToXmlString($false)).Replace('$text=Fetch-Release','$text=[IO.File]::ReadAllText("$env:LOCALAPPDATA\mock.txt")').Replace('Fetch-Package "$base/download/v$v/Grabbit-$v-windows-x64.zip" $tmp','[IO.File]::Copy("$env:LOCALAPPDATA\mock.zip",$tmp)')
-$expected=Get-ChildItem dist/Grabbit -Recurse -File
+$worker=$worker.Replace('__PUBLIC_KEY__',$rsa.ToXmlString($false)).Replace('$text=Fetch-Release','$text=[IO.File]::ReadAllText("$env:LOCALAPPDATA\mock.txt")').Replace('Fetch-Package "$base/download/v$v/Grabbit-$v-core-x64.zip" $tmp','[IO.File]::Copy("$env:LOCALAPPDATA\mock.zip",$tmp)')
+$expected=Get-ChildItem dist/Grabbit -Recurse -File | Where-Object Name -notin 'ggml-base.bin','ffprobe.exe'
 foreach($f in $expected){
  $rel=$f.FullName.Substring("$PWD\dist\Grabbit\".Length)
  foreach($d in 'Portable','Source\Grabbit'){
@@ -51,7 +51,7 @@ Invoke-TestWorker check $false
 Write-TestManifest '0.2.1'
 Invoke-TestWorker check $true
 Invoke-TestWorker stage $true
-Add-Content "$base\Grabbit\Updates\Grabbit-0.2.1-windows-x64.zip" 'damaged'
+Add-Content "$base\Grabbit\Updates\Grabbit-0.2.1-core-x64.zip" 'damaged'
 Invoke-TestWorker apply $false
 Invoke-TestWorker stage $true
 $lock=[IO.File]::OpenRead("$base\Portable\Grabbit.exe")

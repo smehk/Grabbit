@@ -1,6 +1,6 @@
-﻿#define Version "0.2.0"
-#define Package "Grabbit-" + Version + "-windows-x64.zip"
-#define Digest "75ae3898a3ec59409a9337f9a87fbd93a84894f0cd9df69c968737cb8d8e5664"
+﻿#define Version "0.3.0"
+#define Package "Grabbit-" + Version + "-core-x64.zip"
+#define Digest "08a3eb632e094b3b677c3d2a08dfb7766c140286a458a2f9077115ed5ba943a8"
 #define Runtime "..\.build\installer\MicrosoftEdgeWebview2Setup.exe"
 
 [Setup]
@@ -144,11 +144,13 @@ Filename: "{app}\Grabbit\language.ini"; Section: "Grabbit"; Key: "locale"; Strin
 Filename: "{app}\Grabbit\language.ini"; Section: "Grabbit"; Key: "auto"; String: "{code:AutoPreference}"
 
 [UninstallDelete]
+Type: files; Name: "{app}\Grabbit\tools\ggml-base.bin"
+Type: files; Name: "{app}\Grabbit\tools\ffprobe.exe"
 Type: files; Name: "{app}\Grabbit\language.ini"
 
 [Files]
 Source: "{#Runtime}"; Flags: dontcopy
-Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 740331376; Flags: external download extractarchive recursesubdirs ignoreversion
+Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361537799; Flags: external download extractarchive recursesubdirs ignoreversion
 
 [Icons]
 Name: "{userprograms}\Grabbit"; Filename: "{app}\Grabbit\Grabbit.exe"; WorkingDir: "{app}\Grabbit"; Tasks: startmenu

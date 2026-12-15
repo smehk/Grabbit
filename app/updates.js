@@ -1,6 +1,6 @@
 (()=>{
  const ui=localeUI
- let config={version:'0.2.0'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
+ let config={version:'0.3.0'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
  let epoch=0
  const prefs=document.createElement('div')
  prefs.className='block updatePrefs'
@@ -51,7 +51,7 @@ badge.insertAdjacentHTML('beforeend','<svg class="pixelNotice" aria-hidden="true
  }
  let details={}
  badge.onclick=showUpdate
- function hasWork(){return transfers.hasWork()||!!$('#abort:not([hidden])')||!!$('#viewer video,#viewer audio,#viewer img')||!!input.value.trim()}
+ function hasWork(){return window.addons?.busy()||transfers.hasWork()||!!$('#abort:not([hidden])')||!!$('#viewer video,#viewer audio,#viewer img')||!!input.value.trim()}
  async function finish(){
   if(!requested||!ready)return
   if(hasWork()){

@@ -5,7 +5,9 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 stage = root/'dist'/'Grabbit'
-target = root/'dist'/'Grabbit-0.2.0-windows-x64.zip'
+legacy = '--legacy' in sys.argv
+kind = 'windows' if legacy else 'core'
+target = root/'dist'/f'Grabbit-0.3.0-{kind}-x64.zip'
 def digest(path):
     with path.open('rb') as f:
         h = sha256()
@@ -16,6 +18,8 @@ def digest(path):
 files = ['Grabbit.exe','LIRE-MOI.txt','LICENSE','tools/FFmpeg-build.txt','tools/NOTICE.txt','tools/GPL-3.0.txt','tools/moteurs.sha256','tools/Rust-LICENSES.txt']
 for line in (root/'docs/moteurs.sha256').read_text().splitlines():
     h, name = line.split()
+    if not legacy and name in ("ggml-base.bin","ffprobe.exe"):
+        continue
     path = name if name.endswith('.dll') else 'tools/'+name
     if digest(stage/path).upper() != h:
         sys.exit('Empreinte inattendue pour '+name)

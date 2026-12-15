@@ -1,8 +1,8 @@
 (()=>{
 const box=$('#settings'),motion=$('#motion'),delay=$('#delay'),demo=$('#demoBox'),reduced=$('#reduce')
 const groups=[
-['Apparence','sun','#467bea'],['Accessibilité','person','#6055dc'],['Vidéo','video','#d85055'],['Audio','audio','#d99425'],['Métadonnées','folder','#519f42'],['Téléchargements','down','#397ed7'],['Confidentialité','lock','#797984'],['Avancé','sliders','#87878a']]
-Object.assign(paths,{sun:'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',person:'M10 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 8l8 2 8-2m-8 2v5l-4 7m4-7 4 7',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4m-4 5v2'})
+['Apparence','sun','#467bea'],['Accessibilité','person','#6055dc'],['Vidéo','video','#d85055'],['Audio','audio','#d99425'],['Métadonnées','folder','#519f42'],['Téléchargements','down','#397ed7'],['Confidentialité','lock','#797984'],['Avancé','sliders','#87878a'],['Modules','package','#c085ef']]
+Object.assign(paths,{package:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l9 5',sun:'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',person:'M10 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 8l8 2 8-2m-8 2v5l-4 7m4-7 4 7',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4m-4 5v2'})
 box.setAttribute('aria-label','Réglages')
 box.innerHTML='<div class="top"><h2>Réglages</h2><small>Préférences locales</small><button aria-label="Fermer">'+i('close')+'</button></div><div class="categories"></div><div id="pane"></div>'
 $('.top button').onclick=()=>box.close()

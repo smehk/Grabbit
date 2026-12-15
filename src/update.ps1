@@ -24,7 +24,7 @@ function Fetch-Release {
     $web=[Net.WebClient]::new()
     try {
         $web.Headers['User-Agent']='Grabbit-Updater'
-        $web.DownloadString("$base/latest/download/Grabbit-update.txt")
+        $web.DownloadString("$base/latest/download/Grabbit-core-update.txt")
     }finally{$web.Dispose()}
 }
 function Fetch-Package($url,$path){
@@ -42,7 +42,7 @@ function Install-Package($archive,$app,$new){
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $stage=Join-Path $app ('.update-'+[guid]::NewGuid().ToString('N'))
     $backup=Join-Path $stage 'old'
-    $files=@('tools\deno.exe','tools\ffmpeg.exe','tools\ffprobe.exe','tools\ggml-base.bin','tools\yt-dlp.exe',
+    $files=@('tools\deno.exe','tools\ffmpeg.exe','tools\yt-dlp.exe',
         'tools\FFmpeg-build.txt','tools\NOTICE.txt','tools\GPL-3.0.txt','tools\moteurs.sha256','tools\Rust-LICENSES.txt',
         'LIRE-MOI.txt','LICENSE','WebView2Loader.dll','Grabbit.exe')
     $done=@()
@@ -93,12 +93,12 @@ try{
     $r=Read-Release ([IO.File]::ReadAllText($manifest))
     $v=$r.Version
     if([version]$v -le [version]$env:GRABBIT_CURRENT){throw 'Old'}
-    $zip=Join-Path $dir "Grabbit-$v-windows-x64.zip"
+    $zip=Join-Path $dir "Grabbit-$v-core-x64.zip"
     if($mode -eq 'stage'){
         if(!(Test-Package $zip $r.Digest)){
             $tmp="$zip.$PID.part"
             try{
-                Fetch-Package "$base/download/v$v/Grabbit-$v-windows-x64.zip" $tmp
+                Fetch-Package "$base/download/v$v/Grabbit-$v-core-x64.zip" $tmp
                 if(!(Test-Package $tmp $r.Digest)){throw 'Hash'}
                 [IO.File]::Copy($tmp,$zip,$true)
             }finally{[IO.File]::Delete($tmp)}

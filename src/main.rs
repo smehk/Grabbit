@@ -43,6 +43,7 @@ fn trace(t: &str) {
 mod engine;
 mod instance;
 mod updates;
+mod modules;
 use tao::platform::windows::{WindowExtWindows, WindowBuilderExtWindows, IconExtWindows};
 use tao::window::Icon;
 #[link(name = "comctl32")]
@@ -232,6 +233,7 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
             )),
             #[cfg(feature = "smoke")]
             "report" => std::process::exit(0),
+            "module" => modules::run(&v,&cancel,|event|send(json!({"id":id,"event":event}))),
             "configuration" => Ok(updates::configuration()),
             "update" => updates::run(s(&v,"action")),
             "open" => Ok(register(
@@ -249,9 +251,9 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
                 }
                 Ok(V::Null)
             }
-            "run" => engine::execute(&v, &files, &cancel, |msg| {
+            "run" => { let _media=modules::MEDIA.read().unwrap(); engine::execute(&v, &files, &cancel, |msg| {
                 send(json!({"id":id,"event":msg}))
-            }),
+            }) },
             _ => Err("Action inconnue".into()),
         };
         jobs.lock().unwrap().remove(&id);

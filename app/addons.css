@@ -1,0 +1,18 @@
+#tools.needsModule .work>:not(#toolName):not(#modulePrompt),.moduleCard [hidden],#modulePrompt[hidden]{display:none!important}
+#modulePrompt{width:min(510px,100%);margin:24px auto;text-align:start}
+#modulePrompt>p{font-size:12px;text-align:center;color:var(--sub);line-height:1.5}
+.moduleCard{padding:20px;border-radius:13px;border:1px solid var(--line);background:var(--panel);margin:16px 0;text-align:start}
+.moduleCard .moduleHead,.moduleAction,.moduleTrack{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.moduleHead b{font-size:17px}
+.moduleCard .moduleHead small,.moduleCard p,.moduleCard output{font:13px/1.5 Consolas,monospace;color:var(--sub)}
+.moduleCard p{margin:8px 0 18px}
+.moduleTrack{margin:16px 0}
+.moduleTrack progress{width:100%;min-width:0;accent-color:#ff635e;height:9px}
+.moduleTrack span{white-space:nowrap;font-size:13px}
+#tools .moduleAction button,#settings .moduleAction button{background:var(--active);color:var(--selected);font-weight:bold;padding:0 20px;justify-content:center;min-width:115px}
+#settings .moduleAction button.removeModule{background:var(--tint);color:var(--ink)}
+#settings .moduleAction button.removeModule:hover{color:#ff625e}
+.moduleAction button:hover{filter:brightness(.87)}
+#settings .moduleAction output{margin:0}
+#tools.needsModule #toolName{width:min(510px,100%);margin-inline:auto}
+#tools.needsModule #modulePrompt{margin-top:18px}

@@ -11,6 +11,7 @@ try {
  New-Item -ItemType Directory -Force "$stage\tools" | Out-Null
  foreach($line in Get-Content docs/moteurs.sha256){
   $hash,$name=$line -split '\s+'
+  if($name -in 'ggml-base.bin','ffprobe.exe'){continue}
   $part=if($name.EndsWith('.dll')){$name}else{"tools\$name"}
   $file=Join-Path $Runtime $part
   if((Get-FileHash -LiteralPath $file).Hash -ne $hash){throw "Vérifie la version de $part"}

@@ -4,7 +4,7 @@
 
 Utilise le signalement privé de GitHub dans l’onglet Security du dépôt lorsqu’il est disponible. Indique la version de Grabbit, la version de Windows et le comportement observé. N’envoie aucun identifiant, lien privé, média personnel ou journal non expurgé. Ne publie pas de détails sensibles dans une issue.
 
-## Contrôles de la version 0.2.0
+## Contrôles de la version 0.3.0
 
 - L’interface intégrée charge les scripts du projet. Les nouvelles fenêtres et les connexions directes du contenu web sont bloquées. L’application communique avec son moteur Rust par messages locaux.
 - Les chemins réseau UNC, les lecteurs réseau identifiés par Windows, les chemins relatifs et les flux alternatifs sont refusés par les contrôles de chemin. Les médias ouverts dans l’interface sont référencés par un numéro local.
@@ -17,6 +17,10 @@ Utilise le signalement privé de GitHub dans l’onglet Security du dépôt lors
 La recherche automatique consulte GitHub au lancement. Elle peut être désactivée dès l’installation ou dans les réglages. Le processus Windows PowerShell vérifie la signature RSA-3072/SHA-256 du manifeste avec la clé publique intégrée. Elle couvre la version, l’empreinte de l’archive et les notes. L’installation exige une version supérieure et une archive conforme à cette empreinte. Les fichiers sont remplacés après la fermeture avec tentative de restauration si le remplacement échoue.
 
 La signature du manifeste ne signe pas les exécutables pour Windows. La première installation repose sur la provenance du téléchargement. Les mises à jour exigent un dossier accessible en écriture et suffisamment d’espace pour l’archive, son extraction et les anciens fichiers.
+
+## Modules facultatifs
+
+Seul un clic sur Installer déclenche le téléchargement du module depuis la version GitHub indiquée dans src/module.ps1. Ce choix est indépendant des mises à jour automatiques. Le moteur accepte deux identifiants fixes, limite la taille téléchargée et vérifie les empreintes SHA-256 avant installation. Pour FFprobe, il contrôle le ZIP puis le fichier extrait. Les modules résident dans le dossier tools de la copie utilisée. Ne partage pas ce dossier en écriture avec des utilisateurs non fiables.
 
 ## Limites
 

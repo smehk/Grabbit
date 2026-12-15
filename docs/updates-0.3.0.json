@@ -1,0 +1,50 @@
+{
+  "fr": [
+    "Téléchargement initial réduit de 408 à 166 Mo.",
+    "Installe ou retire Whisper Base et FFprobe dans Réglages → Modules. Tes modules actuels sont conservés."
+  ],
+  "en": [
+    "The initial download drops from 408 MB to 166 MB.",
+    "Install or remove Whisper Base and FFprobe in Settings → Modules. Existing modules are kept."
+  ],
+  "es": [
+    "Descarga inicial de 166 MB en lugar de 408 MB.",
+    "Gestiona Whisper Base y FFprobe en Ajustes → Módulos."
+  ],
+  "de": [
+    "Nur noch 166 MB statt 408 MB beim ersten Download.",
+    "Verwalte Whisper Base und FFprobe unter Einstellungen → Module."
+  ],
+  "it": [
+    "Download iniziale ridotto da 408 a 166 MB.",
+    "Gestisci Whisper Base e FFprobe in Impostazioni → Moduli."
+  ],
+  "pt": [
+    "Download inicial reduzido de 408 para 166 MB.",
+    "Gerencie Whisper Base e FFprobe em Configurações → Módulos."
+  ],
+  "zh": [
+    "首次下载从 408 MB 减至 166 MB。",
+    "在设置 → 模块中管理 Whisper Base 和 FFprobe。"
+  ],
+  "ja": [
+    "初回ダウンロードを408 MBから166 MBに削減。",
+    "設定 → モジュールから Whisper Base と FFprobe を管理できます。"
+  ],
+  "ko": [
+    "최초 다운로드가 408MB에서 166MB로 줄었습니다.",
+    "설정 → 모듈에서 Whisper Base 및 FFprobe를 관리하세요."
+  ],
+  "ar": [
+    "تم تقليص حجم التنزيل الأولي من 408 إلى 166 ميغابايت.",
+    "يمكنك إدارة Whisper Base وFFprobe في الإعدادات ضمن الوحدات."
+  ],
+  "hi": [
+    "पहला डाउनलोड 408 MB से घटकर 166 MB हुआ।",
+    "सेटिंग → मॉड्यूल में Whisper Base और FFprobe प्रबंधित करें।"
+  ],
+  "ru": [
+    "Первичная загрузка уменьшена с 408 до 166 МБ.",
+    "Управляйте Whisper Base и FFprobe в разделе Настройки → Модули."
+  ]
+}

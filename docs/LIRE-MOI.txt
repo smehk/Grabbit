@@ -1,4 +1,4 @@
-GRABBIT   /   Version 0.2.0 pour Windows x64
+GRABBIT   /   Version 0.3.0 pour Windows x64
 
 Lance Grabbit.exe. Garde le dossier tools et WebView2Loader.dll à côté de lui.
 Une seule fenêtre par session Windows. Relancer Grabbit restaure la fenêtre réduite.
@@ -18,6 +18,11 @@ dans Réglages > Téléchargements. Si Documents refuse l’écriture, essaie T�
 La pause interrompt le transfert. La reprise dépend de la source et peut repartir à zéro.
 Le mode sans son s’applique aux vidéos individuelles. Les sites protégés ou
 nécessitant une connexion peuvent être indisponibles.
+
+Modules facultatifs
+Depuis un outil ou Réglages > Modules, installe Whisper Base pour transcrire ou
+FFprobe pour les autres exports locaux. Le téléchargement contacte GitHub.
+Les médias restent sur ton PC. Retire les modules dans Réglages > Modules.
 
 Monter
 Ouvre Couper ou Créer un GIF, puis dépose un fichier. Clique sur la vidéo pour lire.

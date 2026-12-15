@@ -453,7 +453,17 @@ const catalog={
   "Installer maintenant": "Install now",
   "Après les transferts": "After transfers",
   "Téléchargement en cours": "Downloading",
-  "Téléchargements en cours": "Downloads in progress"
+  "Téléchargements en cours": "Downloads in progress",
+  "Modules": "Modules",
+  "Transcription et sous-titres hors ligne": "Offline transcription and subtitles",
+  "Conversion, compression, découpe, GIF et séparation audio": "Conversion, compression, trimming, GIFs and audio separation",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Downloads from GitHub. Your media stays on this PC.",
+  "Supprimer ce module ?": "Remove this module?",
+  "Module utilisé ou accès refusé": "Module in use or access denied",
+  "Installation impossible. Réessaie.": "Installation failed. Try again.",
+  "Vérification…": "Verifying…",
+  "Installé": "Installed",
+  "Supprimer": "Remove"
  },
  "es": {
   "Langue de l’application": "Idioma de la aplicación",
@@ -909,7 +919,17 @@ const catalog={
   "Mouvements réduits par le système.": "Movimientos reducidos por el sistema",
   "Démo": "Demo",
   "Arrêter": "Detener",
-  "Utilise Ctrl + V": "Utilice Ctrl + V"
+  "Utilise Ctrl + V": "Utilice Ctrl + V",
+  "Modules": "Módulos",
+  "Transcription et sous-titres hors ligne": "Transcripción y subtítulos sin conexión",
+  "Conversion, compression, découpe, GIF et séparation audio": "Conversión, compresión, recorte, GIF y separación de audio",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Descarga desde GitHub. Tus archivos se quedan en este PC.",
+  "Supprimer ce module ?": "¿Eliminar este módulo?",
+  "Module utilisé ou accès refusé": "Módulo en uso o acceso denegado",
+  "Installation impossible. Réessaie.": "No se pudo instalar. Inténtalo de nuevo.",
+  "Vérification…": "Verificando…",
+  "Installé": "Instalado",
+  "Supprimer": "Eliminar"
  },
  "de": {
   "Langue de l’application": "Sprache der App",
@@ -1365,7 +1385,17 @@ const catalog={
   "Installer maintenant": "Jetzt installieren",
   "Après les transferts": "Nach Downloads",
   "Téléchargement en cours": "Download läuft",
-  "Téléchargements en cours": "Downloads laufen"
+  "Téléchargements en cours": "Downloads laufen",
+  "Modules": "Module",
+  "Transcription et sous-titres hors ligne": "Offline-Transkription und Untertitel",
+  "Conversion, compression, découpe, GIF et séparation audio": "Konvertieren, Komprimieren, Schneiden, GIFs und Tontrennung",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Download von GitHub. Deine Medien bleiben auf diesem PC.",
+  "Supprimer ce module ?": "Dieses Modul entfernen?",
+  "Module utilisé ou accès refusé": "Modul in Benutzung oder Zugriff verweigert",
+  "Installation impossible. Réessaie.": "Installation fehlgeschlagen. Versuche es erneut.",
+  "Vérification…": "Prüfung…",
+  "Installé": "Installiert",
+  "Supprimer": "Entfernen"
  },
  "it": {
   "Langue de l’application": "Lingua dell’app",
@@ -1821,7 +1851,17 @@ const catalog={
   "Installer maintenant": "Installa ora",
   "Après les transferts": "Dopo i trasferimenti",
   "Téléchargement en cours": "Download in corso",
-  "Téléchargements en cours": "Download in corso"
+  "Téléchargements en cours": "Download in corso",
+  "Modules": "Moduli",
+  "Transcription et sous-titres hors ligne": "Trascrizione e sottotitoli offline",
+  "Conversion, compression, découpe, GIF et séparation audio": "Conversione, compressione, taglio, GIF e separazione audio",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Download da GitHub. I tuoi file restano su questo PC.",
+  "Supprimer ce module ?": "Rimuovere questo modulo?",
+  "Module utilisé ou accès refusé": "Modulo in uso o accesso negato",
+  "Installation impossible. Réessaie.": "Installazione non riuscita. Riprova.",
+  "Vérification…": "Verifica…",
+  "Installé": "Installato",
+  "Supprimer": "Rimuovi"
  },
  "pt": {
   "Langue de l’application": "Idioma do app",
@@ -2277,7 +2317,17 @@ const catalog={
   "Mouvements réduits par le système.": "Movimentos reduzidos pelo sistema.",
   "Démo": "Demo",
   "Arrêter": ": Parar",
-  "Utilise Ctrl + V": "Use Ctrl + V"
+  "Utilise Ctrl + V": "Use Ctrl + V",
+  "Modules": "Módulos",
+  "Transcription et sous-titres hors ligne": "Transcrição e legendas offline",
+  "Conversion, compression, découpe, GIF et séparation audio": "Conversão, compressão, corte, GIF e separação de áudio",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Download do GitHub. Seus arquivos ficam neste PC.",
+  "Supprimer ce module ?": "Remover este módulo?",
+  "Module utilisé ou accès refusé": "Módulo em uso ou acesso negado",
+  "Installation impossible. Réessaie.": "Falha na instalação. Tente novamente.",
+  "Vérification…": "Verificando…",
+  "Installé": "Instalado",
+  "Supprimer": "Remover"
  },
  "zh": {
   "Langue de l’application": "应用语言",
@@ -2733,7 +2783,17 @@ const catalog={
   "Installer maintenant": "立即安装",
   "Après les transferts": "传输完成后",
   "Téléchargement en cours": "下载中",
-  "Téléchargements en cours": "下载中"
+  "Téléchargements en cours": "下载中",
+  "Modules": "模块",
+  "Transcription et sous-titres hors ligne": "离线转录和字幕",
+  "Conversion, compression, découpe, GIF et séparation audio": "转换、压缩、剪辑、GIF 和音频分离",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "从 GitHub 下载。媒体文件保留在本机。",
+  "Supprimer ce module ?": "删除此模块？",
+  "Module utilisé ou accès refusé": "模块正在使用或访问被拒绝",
+  "Installation impossible. Réessaie.": "安装失败，请重试。",
+  "Vérification…": "验证中…",
+  "Installé": "已安装",
+  "Supprimer": "删除"
  },
  "ja": {
   "Langue de l’application": "アプリの言語",
@@ -3189,7 +3249,17 @@ const catalog={
   "Installer maintenant": "今すぐインストール",
   "Après les transferts": "トランザクション後",
   "Téléchargement en cours": "ダウンロード中",
-  "Téléchargements en cours": "ダウンロード中"
+  "Téléchargements en cours": "ダウンロード中",
+  "Modules": "モジュール",
+  "Transcription et sous-titres hors ligne": "オフライン文字起こしと字幕",
+  "Conversion, compression, découpe, GIF et séparation audio": "変換、圧縮、トリミング、GIF、音声分離",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "GitHub からダウンロードします。メディアはこの PC に残ります。",
+  "Supprimer ce module ?": "このモジュールを削除しますか？",
+  "Module utilisé ou accès refusé": "使用中またはアクセスが拒否されました",
+  "Installation impossible. Réessaie.": "インストールに失敗しました。再試行してください。",
+  "Vérification…": "検証中…",
+  "Installé": "インストール済み",
+  "Supprimer": "削除"
  },
  "ko": {
   "Langue de l’application": "앱 언어",
@@ -3645,7 +3715,17 @@ const catalog={
   "Installer maintenant": "이제 설치",
   "Après les transferts": "전송 후",
   "Téléchargement en cours": "다운로드 중",
-  "Téléchargements en cours": "다운로드 중"
+  "Téléchargements en cours": "다운로드 중",
+  "Modules": "모듈",
+  "Transcription et sous-titres hors ligne": "오프라인 전사 및 자막",
+  "Conversion, compression, découpe, GIF et séparation audio": "변환, 압축, 자르기, GIF 및 오디오 분리",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "GitHub에서 다운로드합니다. 미디어는 이 PC에 유지됩니다.",
+  "Supprimer ce module ?": "이 모듈을 삭제할까요?",
+  "Module utilisé ou accès refusé": "사용 중이거나 접근이 거부되었습니다",
+  "Installation impossible. Réessaie.": "설치하지 못했습니다. 다시 시도하세요.",
+  "Vérification…": "확인 중…",
+  "Installé": "설치됨",
+  "Supprimer": "삭제"
  },
  "ar": {
   "Langue de l’application": "لغة التطبيق",
@@ -4101,7 +4181,17 @@ const catalog={
   "Installer maintenant": "تثبيت الآن",
   "Après les transferts": "بعد التحويلات",
   "Téléchargement en cours": "يتم التحميل",
-  "Téléchargements en cours": "يتم التحميلات"
+  "Téléchargements en cours": "يتم التحميلات",
+  "Modules": "الوحدات",
+  "Transcription et sous-titres hors ligne": "نسخ وترجمة نصية دون اتصال",
+  "Conversion, compression, découpe, GIF et séparation audio": "التحويل والضغط والقص وملفات GIF وفصل الصوت",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "التنزيل من GitHub. تبقى ملفاتك على هذا الجهاز.",
+  "Supprimer ce module ?": "هل تريد حذف هذه الوحدة؟",
+  "Module utilisé ou accès refusé": "الوحدة قيد الاستخدام أو تم رفض الوصول",
+  "Installation impossible. Réessaie.": "تعذر التثبيت. حاول مجددًا.",
+  "Vérification…": "جارٍ التحقق…",
+  "Installé": "مثبّت",
+  "Supprimer": "حذف"
  },
  "hi": {
   "Langue de l’application": "ऐप की भाषा",
@@ -4557,7 +4647,17 @@ const catalog={
   "Installer maintenant": "अब इंस्टॉल करें",
   "Après les transferts": "ट्रांसफर के बाद",
   "Téléchargement en cours": "डाउनलोड की जा रही",
-  "Téléchargements en cours": "डाउनलोड की जा रही हैं"
+  "Téléchargements en cours": "डाउनलोड की जा रही हैं",
+  "Modules": "मॉड्यूल",
+  "Transcription et sous-titres hors ligne": "ऑफ़लाइन ट्रांसक्रिप्शन और सबटाइटल",
+  "Conversion, compression, découpe, GIF et séparation audio": "रूपांतरण, संपीड़न, कटिंग, GIF और ऑडियो विभाजन",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "GitHub से डाउनलोड होगा। आपकी फ़ाइलें इस पीसी पर रहेंगी।",
+  "Supprimer ce module ?": "यह मॉड्यूल हटाएँ?",
+  "Module utilisé ou accès refusé": "मॉड्यूल का उपयोग हो रहा है या अनुमति नहीं है",
+  "Installation impossible. Réessaie.": "इंस्टॉल नहीं हुआ। फिर कोशिश करें।",
+  "Vérification…": "जाँच जारी है…",
+  "Installé": "इंस्टॉल किया गया",
+  "Supprimer": "हटाएँ"
  },
  "ru": {
   "Langue de l’application": "Язык приложения",
@@ -5013,6 +5113,16 @@ const catalog={
   "Installer maintenant": "Установить сейчас",
   "Après les transferts": "После передач",
   "Téléchargement en cours": "Загрузка в процессе",
-  "Téléchargements en cours": "Загрузки в процессе"
+  "Téléchargements en cours": "Загрузки в процессе",
+  "Modules": "Модули",
+  "Transcription et sous-titres hors ligne": "Локальная расшифровка и субтитры",
+  "Conversion, compression, découpe, GIF et séparation audio": "Конвертация, сжатие, обрезка, GIF и разделение звука",
+  "Téléchargement depuis GitHub. Tes médias restent sur ce PC.": "Загрузка с GitHub. Медиафайлы остаются на этом ПК.",
+  "Supprimer ce module ?": "Удалить модуль?",
+  "Module utilisé ou accès refusé": "Модуль используется или доступ запрещён",
+  "Installation impossible. Réessaie.": "Не удалось установить. Повторите попытку.",
+  "Vérification…": "Проверка…",
+  "Installé": "Установлен",
+  "Supprimer": "Удалить"
  }
 }

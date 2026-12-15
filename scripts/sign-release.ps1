@@ -1,9 +1,11 @@
-param([string]$Version,[string]$NotesFile)
+param([string]$Version,[string]$NotesFile,[switch]$Legacy)
 $ErrorActionPreference='Stop'
 if(!$Version){$Version=([regex]::Match((Get-Content "$PSScriptRoot/../Cargo.toml" -Raw),'(?m)^version = "([\d.]+)"')).Groups[1].Value}
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Version'}
 $root=(Resolve-Path "$PSScriptRoot/..").Path
-$digest=(Get-FileHash "$root/dist/Grabbit-$Version-windows-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+$kind=if($Legacy){'windows'}else{'core'}
+$manifest=if($Legacy){'Grabbit-update.txt'}else{'Grabbit-core-update.txt'}
+$digest=(Get-FileHash "$root/dist/Grabbit-$Version-$kind-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
 $params=[Security.Cryptography.CspParameters]::new(24)
 $params.KeyContainerName='Grabbit.Release.v1'
 $params.Flags=[Security.Cryptography.CspProviderFlags]::UseExistingKey
@@ -15,5 +17,5 @@ try {
     $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($notes))
     if($encoded.Length -gt 32000){throw 'Release notes too long'}
     $signature=$rsa.SignData([Text.Encoding]::ASCII.GetBytes("Grabbit/windows-x64 $Version $digest $encoded"),'SHA256')
-    [IO.File]::WriteAllText("$root/dist/Grabbit-update.txt","$Version $digest $encoded "+[Convert]::ToBase64String($signature))
+    [IO.File]::WriteAllText("$root/dist/$manifest","$Version $digest $encoded "+[Convert]::ToBase64String($signature))
 }finally{$rsa.Dispose()}

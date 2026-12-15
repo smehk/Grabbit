@@ -1,8 +1,8 @@
 1 ICON "assets/grabbit.ico"
 2 ICON "assets/taskbar.ico"
 1 VERSIONINFO
-FILEVERSION 0,2,0,0
-PRODUCTVERSION 0,2,0,0
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -11,9 +11,9 @@ BEGIN
   BLOCK "040904b0"
   BEGIN
    VALUE "FileDescription", "Grabbit"
-   VALUE "FileVersion", "0.2.0"
+   VALUE "FileVersion", "0.3.0"
    VALUE "ProductName", "Grabbit"
-   VALUE "ProductVersion", "0.2.0"
+   VALUE "ProductVersion", "0.3.0"
    VALUE "OriginalFilename", "Grabbit.exe"
   END
  END

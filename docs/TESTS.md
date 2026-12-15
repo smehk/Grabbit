@@ -1,3 +1,19 @@
+# Contrôles de Grabbit 0.3.0
+
+Essais du 15 décembre 2026 sur Windows x64.
+
+| Vérification | Résultat |
+| --- | --- |
+| Installateur alimenté par une copie locale du ZIP | 12 fichiers, 165 596 101 octets à télécharger et 361 537 799 octets extraits. Whisper Base et FFprobe absents. |
+| Téléchargement sans modules | Vidéo MP4 et extraction MP3 réussies sur un média servi en boucle locale. Les sites externes ne sont pas couverts par ce test. |
+| Interface des modules | Installation, progression, changement d’onglet et suppression vérifiés dans Edge avec réponses simulées. |
+| Moteur des modules | Archives locales réelles, contrôle des empreintes, annulation, installation, protection pendant le traitement et suppression. |
+| Exports | GIF, transcription, MP3 et MKV produits sur le PC avec les modules présents. |
+| Mise à jour | Migration de la 0.2.0 avec les 14 fichiers testée sur copie. Une mise à jour du noyau seul a conservé Whisper et laissé FFprobe absent. |
+| Analyse du paquet | Microsoft Defender n’a signalé aucune menace sur l’installateur et le dossier de distribution au moment du contrôle. |
+
+---
+
 # Contrôles de Grabbit 0.2.0
 
 Essais du 15 décembre 2026 sur Windows x64.
