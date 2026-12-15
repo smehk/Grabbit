@@ -1,0 +1,60 @@
+(()=>{
+const mem=new Map()
+Storage.prototype.getItem=k=>mem.get(k)??null
+Storage.prototype.setItem=(k,v)=>mem.set(k,v)
+Storage.prototype.removeItem=k=>mem.delete(k)
+const send=(cmd,text)=>window.ipc.postMessage(JSON.stringify({cmd,text}))
+window.addEventListener('error',e=>send('report',e.message+' '+e.lineno))
+window.addEventListener('load',async()=>{
+try{
+ const wait=ms=>new Promise(r=>setTimeout(r,ms))
+ const snap=async n=>{await wait(350);send('trace','SCREEN '+n);await wait(1050)}
+ const bot=document.querySelector('.bot')
+ bot.focus();bot.dispatchEvent(new MouseEvent('click'))
+ const outline=getComputedStyle(bot).outlineStyle
+ await snap('sourire')
+ document.querySelector('#prefs').click()
+ await snap('identite')
+ if(document.querySelector('[name=symbol],[name=lettering]'))throw Error('Logo configurable')
+ document.querySelector('#settings').close()
+ if(!document.querySelector('nav .appIcon .skull')||document.querySelector('.appIcon').getBoundingClientRect().bottom<=document.querySelector('nav button').getBoundingClientRect().top)throw Error('Logo absent')
+ const arm=document.querySelector('.bot .armL')
+ const matrix=()=>getComputedStyle(arm).transform
+ const before=matrix()
+ show('cheer');const first=matrix()
+ await wait(160);const mid=matrix();show('idle');const after=matrix()
+ await wait(420)
+ if(first!==before||mid!==after||before!==matrix()||mid===before)throw Error(JSON.stringify([before,first,mid,after,matrix()]))
+ await snap('accueil')
+ if(hicRemaining<710000||hicRemaining>1440000)throw Error('Intervalle hoquet')
+ document.querySelector('#prefs').click()
+ const selector=document.querySelector('#state')
+ selector.value='hiccup'
+ selector.dispatchEvent(new Event('change'))
+ await snap('hoquet')
+ if(current!=='idle')throw Error('Retour hoquet')
+ const recent=()=>document.querySelector('nav button:nth-last-child(2)').click()
+ recent();await snap('desactive')
+ document.querySelector('.emptyHistory button').click()
+ if(!document.querySelector('#settings').open)throw Error('settings')
+ document.querySelector('#settings').close()
+ save('preferences',{history:true})
+ for(const file of ['Alpes au lever du jour.mp4','Concert acoustique.flac','Démo du montage final – version longue pour le projet de décembre.webm'])historyAdd('D:\\Projets\\Montage\\'+file)
+ recent();await snap('historique')
+ document.querySelector('.historyBottom button').click()
+ document.querySelector('.historyBottom button:last-child').click()
+ if(read('recent',[]).length)throw Error('clear')
+ document.querySelector('#recentFiles').close()
+ document.querySelectorAll('.toolLink')[1].click()
+ await snap('depot')
+ document.querySelector('nav button').click()
+ const states=[],display=show
+ window.show=s=>{states.push(s);display(s)}
+ window.native=()=>Object.assign(new Promise(resolve=>setTimeout(()=>resolve('test.mp4'),160+Math.random()*90)),{cancel(){}})
+ document.querySelector('#slots').value='Tous';document.querySelector('#slots').onchange()
+ const add=n=>transfers.add(Array.from({length:n},(_,k)=>({url:'https://example.invalid/'+k,format:'Vidéo-MP4',path:'D:\\Tests',mode:'MP4'})))
+ const started=add(14);await wait(450);add(3);await wait(1850);add(2);await wait(500)
+ send('report',JSON.stringify({started,outline,states,done:document.querySelectorAll('.transfer[data-state=done]').length}))
+}catch(e){send('report',String(e)+e.stack)}
+})
+})()

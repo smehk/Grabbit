@@ -1,0 +1,31 @@
+# Construire et distribuer Grabbit
+
+## Paquet Windows
+
+La version de travail se trouve dans dist/Grabbit. Une fois extraite, elle doit contenir Grabbit.exe, WebView2Loader.dll, LIRE-MOI.txt et le dossier tools. L’application charge les moteurs depuis tools. Le code de l’interface, les dessins et les icônes sont intégrés à Grabbit.exe.
+
+Les dépendances lourdes sont volontairement absentes du dépôt source. Pour reconstruire cette version sur Windows x64, utiliser Rust stable GNU, MinGW-w64 avec windres, Python 3 et les fichiers du paquet portable décompressé. Les empreintes attendues figurent dans moteurs.sha256. Pour créer une première version sans archive préalable, placer WebView2Loader.dll à la racine du dossier de référence et les cinq autres fichiers dans son sous-dossier tools.
+
+Depuis la racine du projet dans PowerShell, avec la chaîne Rust x86_64-pc-windows-gnu active, exécuter la commande suivante.
+
+```powershell
+.\scripts\release.ps1 -Runtime 'D:\Grabbit-reference'
+```
+
+L’option -Offline exige un cache Cargo déjà alimenté. Le script vérifie les moteurs, lance la compilation, rassemble les notices, assemble le ZIP à partir d’une liste explicite et calcule son empreinte. Les deux fichiers ICO fournis contiennent dix résolutions chacun. Pour régénérer les icônes depuis le logo de navigation, utiliser node scripts/icon.cjs avec Playwright et Microsoft Edge.
+
+## Dépôt GitHub et publication
+
+Importer le contenu de l’archive des sources à la racine du dépôt. Conserver Cargo.lock, app, assets, src, scripts, tests, docs et les fichiers racine. Les versions compilées, les caches, les anciennes maquettes et les médias de contrôle sont exclus.
+
+Avant une diffusion publique, vérifier les licences, notices et sources correspondant aux versions binaires redistribuées, en particulier FFmpeg, yt-dlp et leurs dépendances. Le relevé local ne prouve pas à lui seul que tous les éléments nécessaires à une redistribution sont réunis. Le code propre à Grabbit est sous licence GPL-3.0-only. Le texte GPL fourni dans docs accompagne FFmpeg.
+
+Créer une release v0.1.0 en brouillon et joindre Grabbit-0.1.0-windows-x64.zip et son fichier .sha256. Pour une version signée, signer l’exécutable avant la création du ZIP et recalculer l’empreinte. Vérifier le lancement à partir de l’archive extraite. Publier seulement après ces contrôles.
+
+## Tests
+
+Le mode Cargo smoke est réservé aux essais. Il injecte src/smoke.js et utilise fixture.mp4 et voice-test.wav à côté de l’exécutable, dans un dossier temporaire accessible en écriture. Utiliser une vidéo stéréo d’au moins 10 secondes et un extrait de parole en français. Créer le dossier GrabbitBuild sous LOCALAPPDATA pour la trace et isoler le profil de test avec WEBVIEW2_USER_DATA_FOLDER.
+
+Pour les essais de charge, travailler dans une copie temporaire du projet. Copier tests/stress.js à la place de src/smoke.js dans cette copie, puis compiler avec cargo build --release --locked --features smoke. Lancer le binaire de contrôle accompagné des moteurs, de la DLL et des deux médias. Le dernier message report dans la trace contient le bilan JSON dans son champ text. Enregistrer ce champ dans .build/stress.json puis exécuter tests/verify_media.py avec le chemin du dossier de contrôle comme argument. Ce contrôle utilise Python, Pillow, FFmpeg et FFprobe.
+
+La même méthode avec src/review.js permet de contrôler les mouvements, l’historique et les lots rapprochés. Pour les captures, placer ce binaire dans .build/controle/check-identity.exe avec la DLL, créer captures et lancer tests/verify-window.ps1. Toujours reconstruire sans smoke pour une distribution.

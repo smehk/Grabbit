@@ -1,0 +1,13 @@
+/.build/
+/target/
+/dist/
+/Grabbit/
+/captures/
+/Maquettes/
+*.log
+*.bak
+.env
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

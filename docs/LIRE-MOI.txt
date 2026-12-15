@@ -1,0 +1,42 @@
+GRABBIT   /   Version locale 0.1 pour Windows x64
+
+Lance Grabbit.exe. Garde le dossier tools et WebView2Loader.dll à côté de lui.
+Une seule fenêtre par session Windows. Relancer Grabbit restaure la fenêtre réduite.
+La fenêtre est fixe. Pour la déplacer, fais glisser la zone du titre.
+Le défilement reste accessible à la molette.
+
+Télécharger
+Colle les liens, choisis le format, la qualité et le dossier, puis clique sur Grab.
+Le collage ne lance aucune analyse en ligne. Grab utilise yt-dlp pour joindre la
+source, ses redirections et les serveurs nécessaires à la fourniture des médias.
+Le client n’installe ni module distant ni mise à jour automatique.
+La liste des domaines contactés par un extracteur tiers n’est pas filtrée par un pare-feu.
+Laisse « Inclure les playlists » décoché pour un seul élément.
+Tous les liens du lot utilisent le même dossier par défaut. Les favoris se trouvent
+dans Réglages > Téléchargements. Si Documents refuse l’écriture, essaie Téléchargements.
+La pause interrompt le transfert. La reprise dépend de la source et peut repartir à zéro.
+Le mode sans son s’applique aux vidéos individuelles. Les sites protégés ou
+nécessitant une connexion peuvent être indisponibles.
+
+Monter
+Ouvre Couper ou Créer un GIF, puis dépose un fichier. Clique sur la vidéo pour lire.
+La molette ajuste le curseur ou la poignée survolée de 0,01 s.
+Maj + molette ajuste de 0,001 s. Ctrl + molette ajuste de 1 s.
+La précision réelle dépend des images et des échantillons de la source.
+Place le curseur, clique sur Marquer un point, déplace le curseur puis choisis
+Retirer le passage ou Couper le son. Répète pour plusieurs passages.
+Un clic sur une plage sous la timeline la supprime. Le GIF ne contient jamais de son.
+Les modifications sont perdues en changeant d’outil. Exporte avant de changer.
+Choisis un nouveau nom. Les originaux ne sont pas remplacés.
+
+Limites de cette première version
+Si la limite de compression ne peut pas être respectée, augmente la taille cible. Certains codecs ne sont
+pas lisibles dans WebView2. La transcription Whisper Base fonctionne localement
+et peut faire des erreurs. La séparation utilise le centre et les côtés du signal
+stéréo et ne permet pas d’isoler parfaitement une voix. Plusieurs opérations
+GIF avancées restent indisponibles. L’historique est optionnel.
+L’application utilise Microsoft Edge WebView2, yt-dlp, FFmpeg, FFprobe, Deno et
+le modèle multilingue Whisper Base de whisper.cpp. Voir les notices dans tools.
+
+
+
