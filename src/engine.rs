@@ -66,7 +66,7 @@ mod tests {
     }
 }
 
-fn run(mut c: Command, cancel: &AtomicBool, mut notify: impl FnMut(String)) -> Result<()> {
+pub(super) fn run(mut c: Command, cancel: &AtomicBool, mut notify: impl FnMut(String)) -> Result<()> {
     if cancel.load(Ordering::SeqCst) {
         return Err("Annulé".into());
     }

@@ -6,7 +6,7 @@
 
 ## Install or run the portable version
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
 
 - **Setup** — Choose your language and folder, then select any optional modules and shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
 - **Portable** — Right-click the ZIP → **Extract All**. Open the extracted folder and run **Grabbit.exe**. Keep the tools folder and DLL next to it. [Get WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
@@ -17,7 +17,7 @@ Choose a language during setup or when you open the portable edition for the fir
 
 Automatic updates are on by default. Grabbit checks GitHub at startup, downloads the verified release in the background and installs it on exit. The top-right notice reopens the release notes. To stop automatic checks, uncheck **Automatic updates** and use the manual check button instead.
 
-If you have 0.1.0, close it and install 0.3.1 manually once.
+If you have 0.1.0, close it and install 0.4.0 manually once.
 
 ## Install only what you use
 
@@ -29,6 +29,7 @@ You can also click **Install** in any tool later and switch tabs during the down
 | --- | ---: | ---: | --- |
 | Whisper Base | 148 MB | 148 MB | Transcription and subtitles |
 | FFprobe | 95 MB | 231 MB | Conversion, compression, trimming, GIFs and audio separation |
+| Spleeter | 53 MB | 55 MB | Local AI separation via Settings → Modules |
 
 Use **Settings → Modules** to uninstall or reinstall. Wait for media jobs to finish before removing a module. The modules you keep work offline. Allow extra free space for extraction.
 
@@ -45,9 +46,11 @@ The steps below refer to the labels in the screenshots.
 3. Click **Grab**. Track or pause transfers in the queue. Resume support depends on the site.
 4. Save frequent folders under **Réglages → Téléchargements**.
 
-## Edit a local file
+## Start from a file or a link
 
-Drop a file into a tool. Click **Exporter…** and choose a new name before switching tools. Unsaved edits are discarded.
+Drop a file or paste a link and click the tool’s action button. For links, Grabbit downloads the media before processing it. Use **Edit** to change the result, then **Export** to save a copy.
+
+Switch tools without losing your work. **Send to** and **Reuse** let you work with the same media across tabs. **Clear** resets the current tool immediately. Export before closing Grabbit. You can free unused temporary files in Settings → Modules.
 
 <a id="convert"></a>
 
@@ -93,23 +96,23 @@ Choose a three-second clip, 15 fps and a width of 480 px. Lower the width or fra
 
 <img src="../docs/art/transcribe.svg" width="190" alt="Transcribe">
 
-Select the spoken language. Choose **TXT** for a transcript or **SRT** for timed subtitles. Whisper Base runs locally. Review the result for errors.
+Select the spoken language. Edit the full text or timed segments. Click a timestamp to listen. Word highlighting is approximate. Review your changes and export TXT, SRT or VTT.
 
 <a id="split"></a>
 
-### Split stereo
+### Separate tracks
 
-<img src="../docs/art/split.svg" width="190" alt="Split stereo">
+<img src="../docs/art/split.svg" width="190" alt="Separate tracks">
 
-Open a stereo file. **Centre** sums the channels and **Côtés** uses their difference. Vocals and instruments may still overlap.
+Choose the stereo filter or install Spleeter for local AI separation. Compare the vocals and backing track with the original. Export one or both tracks. Some sounds may overlap.
 
 ## Verify and uninstall
 
-The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.3.1).
+The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.4.0).
 
 ```powershell
-Get-FileHash .\Grabbit-0.3.1-Setup-r2-x64.exe -Algorithm SHA256
-Get-FileHash .\Grabbit-0.3.1-core-x64.zip -Algorithm SHA256
+Get-FileHash .\Grabbit-0.4.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.4.0-core-x64.zip -Algorithm SHA256
 ```
 
 Close Grabbit. For Setup, use **Windows Settings → Apps → Installed apps → Grabbit → Uninstall**. For the ZIP, save any media you need and remove the extracted folder. Preferences may remain in your Windows profile.

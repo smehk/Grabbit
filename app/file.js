@@ -104,6 +104,7 @@ const transfers=(()=>{
    const {url,format,path,pref,quality,detail,name,playlist}=j
    j.message='';j.speed='Analyse…'
    const task=j.task=native('run',{url,format,path,pref,quality,detail,name,playlist},event=>{
+    if(event.media)window.studio?.remember(event.media)
     if(event.title)j.title=event.title
     if(event.progress!=null){j.progress=event.progress;j.speed=event.speed||''}
     if(j.ui)meters(j)

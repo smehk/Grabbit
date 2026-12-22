@@ -5,8 +5,8 @@
 <p align="center"><strong>Télécharge plusieurs vidéos à la fois. Modifie tes fichiers sur ton PC.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
   <a href="guide/fr/README.md"><img src="docs/art/guide-fr.svg" width="187" alt="Guide"></a>
 </p>
 
@@ -25,7 +25,7 @@
 <tr>
 <td align="center" width="33%"><a href="guide/fr/README.md#gif"><img src="docs/art/gif.svg" alt="Créer un GIF"><br><strong>Créer un GIF</strong></a><br><sub>Mettre un extrait en boucle</sub></td>
 <td align="center" width="33%"><a href="guide/fr/README.md#transcribe"><img src="docs/art/transcribe.svg" alt="Transcrire"><br><strong>Transcrire</strong></a><br><sub>Générer des sous-titres</sub></td>
-<td align="center" width="33%"><a href="guide/fr/README.md#split"><img src="docs/art/split.svg" alt="Séparer"><br><strong>Séparer</strong></a><br><sub>Écouter le centre ou les côtés</sub></td>
+<td align="center" width="33%"><a href="guide/fr/README.md#split"><img src="docs/art/split.svg" alt="Séparer"><br><strong>Séparer</strong></a><br><sub>Écouter la voix et l’instrumental</sub></td>
 </tr>
 </table>
 
@@ -63,6 +63,7 @@ Coche les modules pendant l’installation ou clique sur **Installer** dans l’
 | --- | ---: | ---: | --- |
 | Whisper Base | 148 Mo | 148 Mo | Transcription et sous-titres |
 | FFprobe | 95 Mo | 231 Mo | Les cinq autres outils |
+| Spleeter | 53 Mo | 55 Mo | Séparation locale par IA depuis Réglages → Modules |
 
 </details>
 
@@ -77,4 +78,4 @@ Depuis la 0.1.0, installe la nouvelle version manuellement. Depuis la 0.2.0, la 
 
 </details>
 
-[Version et empreintes](https://github.com/smehk/Grabbit/releases/tag/v0.3.1) · [Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)
+[Version et empreintes](https://github.com/smehk/Grabbit/releases/tag/v0.4.0) · [Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)

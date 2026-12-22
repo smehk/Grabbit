@@ -18,7 +18,7 @@ try {
     if((Get-FileHash $hindi).Hash -ne 'FBB1045F3B25842BB926BDD5400D07875F4C8572B04FFAB14BB7ADD9882CC19B'){throw 'Hindi language file mismatch'}
     & $Compiler /Qp scripts/Grabbit.iss
     if($LASTEXITCODE){throw 'Inno Setup failed'}
-    $name='Grabbit-0.3.1-Setup-r2-x64.exe'
+    $name='Grabbit-0.4.0-Setup-x64.exe'
     $hash=(Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name" | Set-Content "dist/$name.sha256" -Encoding ASCII
 }finally{Pop-Location}

@@ -5,8 +5,8 @@
 <p align="center"><strong>Download videos in batches. Edit files on your PC.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-Setup-r2-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.3.1/Grabbit-0.3.1-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
   <a href="guide/README.md"><img src="docs/art/guide-en.svg" width="187" alt="User guide"></a>
 </p>
 
@@ -25,7 +25,7 @@
 <tr>
 <td align="center" width="33%"><a href="guide/README.md#gif"><img src="docs/art/gif.svg" alt="Make a GIF"><br><strong>Make a GIF</strong></a><br><sub>Loop a short clip</sub></td>
 <td align="center" width="33%"><a href="guide/README.md#transcribe"><img src="docs/art/transcribe.svg" alt="Transcribe"><br><strong>Transcribe</strong></a><br><sub>Generate subtitles offline</sub></td>
-<td align="center" width="33%"><a href="guide/README.md#split"><img src="docs/art/split.svg" alt="Split stereo"><br><strong>Split stereo</strong></a><br><sub>Keep the center or the sides</sub></td>
+<td align="center" width="33%"><a href="guide/README.md#split"><img src="docs/art/split.svg" alt="Separate tracks"><br><strong>Separate tracks</strong></a><br><sub>Preview vocals and backing tracks</sub></td>
 </tr>
 </table>
 
@@ -63,6 +63,7 @@ Select modules during setup or click **Install** in the tool you want to use. Re
 | --- | ---: | ---: | --- |
 | Whisper Base | 148 MB | 148 MB | Transcription and subtitles |
 | FFprobe | 95 MB | 231 MB | The other five tools |
+| Spleeter | 53 MB | 55 MB | Local AI separation via Settings → Modules |
 
 </details>
 
@@ -77,6 +78,6 @@ On 0.1.0, install the new version manually. On 0.2.0, automatic updates go throu
 
 </details>
 
-[Release and checksums](https://github.com/smehk/Grabbit/releases/tag/v0.3.1) · [Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
+[Release and checksums](https://github.com/smehk/Grabbit/releases/tag/v0.4.0) · [Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
 
 <sub>Inspired by <a href="https://cobalt.tools/">Cobalt</a> and <a href="https://yoink.tools/">Yoink</a>.</sub>

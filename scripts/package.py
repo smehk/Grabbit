@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 stage = root/'dist'/'Grabbit'
 legacy = '--legacy' in sys.argv
 kind = 'windows' if legacy else 'core'
-target = root/'dist'/f'Grabbit-0.3.1-{kind}-x64.zip'
+target = root/'dist'/f'Grabbit-0.4.0-{kind}-x64.zip'
 def digest(path):
     with path.open('rb') as f:
         h = sha256()

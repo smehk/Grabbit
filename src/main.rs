@@ -41,6 +41,7 @@ fn trace(t: &str) {
     );
 }
 mod engine;
+mod session;
 mod instance;
 mod updates;
 mod modules;
@@ -251,8 +252,16 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
                 }
                 Ok(V::Null)
             }
+            "session" => session::run(v.clone(),&files,&cancel,|msg|send(json!({"id":id,"event":msg}))),
             "run" => { let _media=modules::MEDIA.read().unwrap(); engine::execute(&v, &files, &cancel, |msg| {
                 send(json!({"id":id,"event":msg}))
+            }).inspect(|out|{
+                if v["url"].is_string() {
+                    if let Some(p)=out.as_str(){
+                        let media=register(&files,vec![PathBuf::from(p)]);
+                        if !media[0].is_null(){send(json!({"id":id,"event":{"media":media[0]}}));}
+                    }
+                }
             }) },
             _ => Err("Action inconnue".into()),
         };
@@ -317,7 +326,9 @@ fn main() {
     let builder = WebViewBuilder::new_with_web_context(&mut context);
     #[cfg(feature = "smoke")]
     let builder = builder
-        .with_initialization_script(include_str!("smoke.js"))
+        .with_initialization_script(if option_env!("GRABBIT_STUDIO_TEST").is_some() {
+            include_str!("studio-test.js")
+        } else { include_str!("smoke.js") })
         .with_on_page_load_handler(|_, u| trace(&u));
     let web=builder
  .with_additional_browser_args("--disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-breakpad")
@@ -361,11 +372,11 @@ fn main() {
                 for flag in jobs.lock().unwrap().values() {
                     flag.store(true, Ordering::SeqCst)
                 }
-                thread::sleep(Duration::from_millis(200));
+                for _ in 0..40 { if jobs.lock().unwrap().is_empty(){break} thread::sleep(Duration::from_millis(50)); }
+                session::cleanup();
                 *cf = ControlFlow::Exit
             }
             _ => {}
         }
     });
 }
-

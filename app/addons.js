@@ -1,7 +1,7 @@
 (()=>{
- const names={whisper:'Whisper Base',probe:'FFprobe'}
- const sizes={whisper:[148,148],probe:[95,231]}
- const desc={whisper:'Transcription et sous-titres hors ligne',probe:'Conversion, compression, découpe, GIF et séparation audio'}
+ const names={ai:'Spleeter · IA',whisper:'Whisper Base',probe:'FFprobe'}
+ const sizes={ai:[53,61],whisper:[148,148],probe:[95,231]}
+ const desc={ai:'Séparer la voix et les instruments sur ce PC',whisper:'Transcription et sous-titres hors ligne',probe:'Conversion, compression, découpe, GIF et séparation audio'}
  const page=$('#pane').lastElementChild
  const prompt=document.createElement('div')
  prompt.id='modulePrompt'
@@ -57,6 +57,8 @@
   }
  }
  function refresh(){
+  if(tab>=0)$('#toolName').after(prompt)
+  if(tab===5)ai($('#tools .work'),$('#method').selectedIndex)
   const blocked=tab>=0&&missing(tab)
   $('#tools').classList.toggle('needsModule',blocked)
   prompt.hidden=!blocked
@@ -70,7 +72,25 @@
   for(const id in names)paint(id)
  }
  for(const id in names)card(id,panel)
- window.addons={tool(n){tab=n;refresh()},missing,busy:()=>Object.keys(jobs).length>0}
+ function ai(root,show){
+  let box=root.querySelector('.aiCard')
+  if(!box){
+   box=document.createElement('div');box.className='aiCard';root.querySelector('#options').before(box)
+  }
+  box.hidden=!show||!!installed?.ai
+  if(!box.hidden&&!box.firstChild)card('ai',box)
+ }
+ const cache=document.createElement('div')
+ cache.className='row'
+ cache.innerHTML='<span>Cache</span><output></output><button>Libérer le cache inutilisé</button>'
+ panel.append(cache)
+ async function usage(clear){
+  try{cache.querySelector('output').textContent=(await studio.cache(clear)/1e6).toFixed(1)+' MB'}
+  catch{cache.querySelector('output').textContent='…'}
+ }
+ cache.querySelector('button').onclick=()=>usage(true)
+ new MutationObserver(()=>{if($('#settings').open)usage(false)}).observe($('#settings'),{attributes:true,attributeFilter:['open']})
+ window.addons={ai,hasAI:()=>!!installed?.ai,tool(n){tab=n;refresh()},missing,busy:()=>Object.keys(jobs).length>0}
  window.addEventListener('localechanged',refresh)
  refresh()
  if(window.ipc)native('module',{action:'list'}).then(value=>{

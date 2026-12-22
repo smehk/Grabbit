@@ -4,7 +4,9 @@
 
 Utilise le signalement privé de GitHub dans l’onglet Security du dépôt lorsqu’il est disponible. Indique la version de Grabbit, la version de Windows et le comportement observé. N’envoie aucun identifiant, lien privé, média personnel ou journal non expurgé. Ne publie pas de détails sensibles dans une issue.
 
-## Contrôles de la version 0.3.1
+## Contrôles de la version 0.4.0
+
+- Le module facultatif Spleeter récupère deux archives GitHub. Grabbit vérifie leurs empreintes SHA-256 avant extraction. La séparation audio se fait sur le PC.
 
 - L’interface intégrée charge les scripts du projet. Les nouvelles fenêtres et les connexions directes du contenu web sont bloquées. L’application communique avec son moteur Rust par messages locaux.
 - Les chemins réseau UNC, les lecteurs réseau identifiés par Windows, les chemins relatifs et les flux alternatifs sont refusés par les contrôles de chemin. Les médias ouverts dans l’interface sont référencés par un numéro local.

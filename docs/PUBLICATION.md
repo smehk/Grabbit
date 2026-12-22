@@ -20,7 +20,7 @@ Importer le contenu de l’archive des sources à la racine du dépôt. Conserve
 
 Avant une diffusion publique, vérifier les licences, notices et sources correspondant aux versions binaires redistribuées, en particulier FFmpeg, yt-dlp et leurs dépendances. Le relevé local ne prouve pas à lui seul que tous les éléments nécessaires à une redistribution sont réunis. Le code propre à Grabbit est sous licence GPL-3.0-only. Le texte GPL fourni dans docs accompagne FFmpeg.
 
-Créer une release v0.3.1 en brouillon et joindre Grabbit-0.3.1-core-x64.zip et son fichier .sha256. Pour une version signée, signer l’exécutable avant la création du ZIP et recalculer l’empreinte. Vérifier le lancement à partir de l’archive extraite. Publier seulement après ces contrôles.
+Créer une release v0.4.0 en brouillon et joindre Grabbit-0.4.0-core-x64.zip et son fichier .sha256. Pour une version signée, signer l’exécutable avant la création du ZIP et recalculer l’empreinte. Vérifier le lancement à partir de l’archive extraite. Publier seulement après ces contrôles.
 
 ## Tests
 
@@ -41,7 +41,7 @@ Les illustrations de la documentation sont régénérées par `python scripts/do
 ## Distribuer une mise à jour
 
 1. Incrémenter la version dans Cargo, les ressources Windows, les scripts de packaging, l’interface et la documentation. Conserver le format X.Y.Z et vérifier la liste des fichiers de src/update.ps1. Les clients existants remplacent uniquement les fichiers qu’ils connaissent.
-2. Construire le ZIP final. Adapter les notes JSON par langue, puis lancer `./scripts/sign-release.ps1 -NotesFile docs/updates-0.3.1.json` en adaptant le chemin. Ne plus modifier le ZIP après la signature.
+2. Construire le ZIP final. Adapter les notes JSON par langue, puis lancer `./scripts/sign-release.ps1 -NotesFile docs/updates-0.4.0.json` en adaptant le chemin. Ne plus modifier le ZIP après la signature.
 3. La signature officielle nécessite le conteneur Windows local Grabbit.Release.v1 correspondant à src/release.pub. Ne jamais publier de clé privée. En cas de perte, les anciens clients devront installer manuellement une version avec une nouvelle clé. Les forks doivent adapter la source des mises à jour et leur clé avant distribution.
 4. Joindre le ZIP core, son empreinte, Grabbit-core-update.txt, le programme Setup et son empreinte. Pour la compatibilité avec la 0.2.0, conserver aussi le manifeste Grabbit-update.txt de la migration 0.3.0 sur les versions suivantes. Il pointe vers l’archive complète hébergée sur la version v0.3.0.
 5. Publier comme dernière version stable et vérifier les liens publics des deux manifestes et de l’installateur.
@@ -56,8 +56,8 @@ Pour contrôler la gestion des modules, lancer node tests/modules.cjs avec Playw
 
 Pour contrôler le moteur dans un environnement temporaire, lancer `pwsh -File tests/updates.ps1`. Pour contrôler les langues avec Playwright et Edge, lancer `node tests/languages.cjs`. Le test d’interface simule les réponses du moteur.
 
-## Installateur 0.3.1 révision 2
+## Installateur 0.4.0
 
-Le fichier Grabbit-0.3.1-Setup-r2-x64.exe utilise le paquet core existant. Il propose FFprobe et Whisper Base depuis les ressources de la version 0.3.0. Garder leurs empreintes synchronisées avec docs/moteurs.sha256 et src/module.ps1. Pour une installation silencieuse, /MODULES=probe, /MODULES=whisper ou /MODULES=both sélectionne les téléchargements additionnels. Sans ce paramètre, aucun module supplémentaire n’est demandé.
+Le fichier Grabbit-0.4.0-Setup-x64.exe utilise le paquet core existant. Il propose FFprobe et Whisper Base depuis les ressources de la version 0.3.0. Garder leurs empreintes synchronisées avec docs/moteurs.sha256 et src/module.ps1. Pour une installation silencieuse, /MODULES=probe, /MODULES=whisper ou /MODULES=both sélectionne les téléchargements additionnels. Sans ce paramètre, aucun module supplémentaire n’est demandé.
 
 Sur un compte de test sans installation existante, lancer tests/setup-modules.ps1 avec ISCC dans .build/installer/compiler et les deux ressources dans .build/modules. Le test local couvre les quatre choix et la réinstallation. L’option -Online utilise le véritable programme d’installation et télécharge les deux modules.

@@ -1,6 +1,8 @@
 use super::*;
 use std::sync::RwLock;
 static WHISPER: Mutex<()> = Mutex::new(());
+static STEMS: Mutex<()> = Mutex::new(());
+const AI:Module=Module{file:"spleeter",bytes:0,download:53086347,lock:&STEMS};
 static PROBE: Mutex<()> = Mutex::new(());
 pub static MEDIA: RwLock<()> = RwLock::new(());
 
@@ -15,20 +17,21 @@ const ANALYSIS: Module = Module { file:"ffprobe.exe", bytes:230862848, download:
 
 impl Module {
     fn present(&self) -> bool {
+        if self.file=="spleeter"{return ["sherpa-onnx-offline-source-separation.exe","onnxruntime.dll","vocals.fp16.onnx","accompaniment.fp16.onnx"].iter().all(|f|tools().join(self.file).join(f).is_file())}
         fs::symlink_metadata(tools().join(self.file))
             .is_ok_and(|m| m.is_file() && m.len() == self.bytes)
     }
 
     fn install(&self, cancel:&AtomicBool, emit:impl Fn(V)) -> Result<()> {
-        self.fetch(cancel,emit,include_str!("module.ps1"))
+        self.fetch(cancel,emit,if self.file=="spleeter"{include_str!("stems.ps1")}else{include_str!("module.ps1")})
     }
     fn fetch(&self,cancel:&AtomicBool,emit:impl Fn(V),script:&str)->Result<()>{
         if self.present() { return Ok(()) }
         let dir = tools().join(format!(".install-{}-{}",self.file,std::process::id()));
         fs::create_dir(&dir).map_err(err)?;
         let result = (|| {
-            let hash=include_str!("../docs/moteurs.sha256").lines()
-                .find(|l| l.ends_with(self.file)).and_then(|l|l.split_whitespace().next()).ok_or("Hash")?;
+            let hash=if self.file=="spleeter"{""}else{include_str!("../docs/moteurs.sha256").lines()
+                .find(|l| l.ends_with(self.file)).and_then(|l|l.split_whitespace().next()).ok_or("Hash")?};
             let system=PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows")?);
             let mut child=Command::new(system.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
                 .current_dir(system.join("System32"))
@@ -49,7 +52,7 @@ impl Module {
                     if !status.success(){return Err("Installation impossible".into())}
                     break
                 }
-                let size=fs::metadata(dir.join("download")).map(|m|m.len()).unwrap_or(0);
+                let size=fs::metadata(dir.join("download")).map(|m|m.len()).unwrap_or(0)+fs::metadata(dir.join("model")).map(|m|m.len()).unwrap_or(0);
                 if size!=previous {
                     emit(json!({"progress":size as f64/self.download as f64}));
                     previous=size;
@@ -57,7 +60,7 @@ impl Module {
                 thread::sleep(Duration::from_millis(120));
             }
             let file=dir.join("verified");
-            if fs::metadata(&file).map_err(err)?.len()!=self.bytes || cancel.load(Ordering::SeqCst) {
+            if self.file!="spleeter" && fs::metadata(&file).map_err(err)?.len()!=self.bytes || cancel.load(Ordering::SeqCst) {
                 return Err("Installation impossible".into())
             }
             fs::rename(file,tools().join(self.file)).map_err(err)
@@ -68,17 +71,17 @@ impl Module {
 }
 pub fn run(v:&V,cancel:&AtomicBool,emit:impl Fn(V))->Result<V>{
     if v["action"]=="list" {
-        return Ok(json!({"whisper":MODEL.present(),"probe":ANALYSIS.present()}))
+        return Ok(json!({"whisper":MODEL.present(),"probe":ANALYSIS.present(),"ai":AI.present()}))
     }
     let module=match s(v,"module") {
-        "whisper"=>&MODEL,"probe"=>&ANALYSIS,_=>return Err("Module".into())
+        "whisper"=>&MODEL,"ai"=>&AI,"probe"=>&ANALYSIS,_=>return Err("Module".into())
     };
     let _guard=module.lock.try_lock().map_err(|_|"Busy")?;
     match s(v,"action"){
         "install"=>module.install(cancel,emit)?,
         "remove"=>{
             let _exclusive=MEDIA.try_write().map_err(|_|"Busy")?;
-            if module.present(){fs::remove_file(tools().join(module.file)).map_err(err)?}
+            if module.present()&&module.file=="spleeter"{fs::remove_dir_all(tools().join(module.file)).map_err(err)?}else if module.present(){fs::remove_file(tools().join(module.file)).map_err(err)?}
         }
         _=>return Err("Action".into())
     }

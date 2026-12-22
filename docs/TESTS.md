@@ -1,3 +1,9 @@
+# Contrôles de Grabbit 0.4.0
+
+- `cargo test --locked --release` vérifie notamment la protection des fichiers existants et le nettoyage sélectif du cache.
+- `node tests/studio.cjs` utilise Edge et un moteur simulé pour tester les liens des six outils, la conservation des onglets, les corrections de transcription et les lecteurs.
+- Le test Windows avec la fonctionnalité `smoke` et la variable de compilation `GRABBIT_STUDIO_TEST=1` nécessite fixture.mp4, voice-test.wav et les modules installés dans le dossier de test. Il couvre les six traitements locaux.
+
 # Contrôles de Grabbit 0.3.1
 
 Le 15 décembre 2026, le test Edge de tests/peek.cjs a capturé les 16 poses de la montée. Il vérifie que le robot disparaît de la barre latérale sur l’accueil, apparaît en quittant cet écran et ne recommence pas sa montée à chaque changement d’outil. Le test couvre aussi les fenêtres Réglages et Historique, les mouvements réduits de Windows, la désactivation dans Grabbit et une fenêtre simulée de 1024 × 620 pixels.

@@ -1,6 +1,6 @@
-﻿#define Version "0.3.1"
+﻿#define Version "0.4.0"
 #define Package "Grabbit-" + Version + "-core-x64.zip"
-#define Digest "b306449660cd06d4da5f9426889853fa5907171786093c18f895ae87a97fcf42"
+#define Digest "8c3d409618d36ed4b2a5285cfbc35205838d5a64814364fccbc952569f4da118"
 #define Runtime "..\.build\installer\MicrosoftEdgeWebview2Setup.exe"
 
 #define ModulesURL "https://github.com/smehk/Grabbit/releases/download/v0.3.0/"
@@ -23,7 +23,7 @@ WizardStyle=modern dynamic
 SetupIconFile=..\assets\grabbit.ico
 UninstallDisplayIcon={app}\Grabbit\Grabbit.exe
 OutputDir=..\dist
-OutputBaseFilename=Grabbit-{#Version}-Setup-r2-x64
+OutputBaseFilename=Grabbit-{#Version}-Setup-x64
 ArchiveExtraction=auto
 Compression=lzma2
 SolidCompression=yes
@@ -239,7 +239,7 @@ Type: files; Name: "{app}\Grabbit\language.ini"
 
 [Files]
 Source: "{#Runtime}"; Flags: dontcopy
-Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361546503; Flags: external download extractarchive recursesubdirs ignoreversion
+Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 361712892; Flags: external download extractarchive recursesubdirs ignoreversion
 
 Source: "{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip"; DestDir: "{app}\Grabbit\tools"; Hash: "5d4f09300433285438ed5282612ff6c338c9f2ec67d2801f8b9865077b7a5e94"; ExternalSize: 230862848; Flags: external download extractarchive recursesubdirs ignoreversion; Check: NeedProbe
 Source: "{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin"; DestDir: "{app}\Grabbit\tools"; Hash: "{#ModelHash}"; ExternalSize: 147951465; Flags: external download ignoreversion; Check: NeedWhisper

@@ -74,7 +74,7 @@ function windowAction(cmd){window.ipc.postMessage(JSON.stringify({cmd}))}
 windowBar.insertAdjacentHTML('beforeend','<div id="winButtons"><button aria-label="Réduire" title="Réduire">'+i('minus')+'</button><button aria-label="Fermer" title="Fermer">'+i('close')+'</button></div>')
 $('#winButtons button').onclick=()=>windowAction('minimize')
 $('#winButtons button:last-child').onclick=()=>{
- if(($('.transfer[data-state=run]')||$('#abort:not([hidden])'))&&!confirm('Interrompre les traitements en cours et fermer Grabbit ?'))return
+ if(($('.transfer[data-state=run]')||window.studio?.busy())&&!confirm('Interrompre les traitements en cours et fermer Grabbit ?'))return
  windowAction('close')
 }
 windowBar.onmousedown=e=>{if(!e.button&&!e.target.closest('button,input,select')){e.preventDefault();windowAction('drag')}}

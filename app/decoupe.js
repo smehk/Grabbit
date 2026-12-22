@@ -13,6 +13,10 @@ function attachTimeline(video,box,start,end){
  <div class="cutButtons"><button id="markStart">Début ici</button><button id="markEnd">Fin ici</button><button id="full">Réinitialiser</button></div>`
  const film=box.querySelector('#film'),left=box.querySelector('#inPoint'),right=box.querySelector('#outPoint')
  const edits=box.edits=[]
+ box.restore=items=>{
+  freeze();mark=null;a=+start.value;b=+end.value||duration
+  edits.splice(0,edits.length,...items);redraw();sync();seek(a)
+ }
  let mark=null
  box.insertAdjacentHTML('beforeend','<div class="cutButtons edits"><button id="point">Marquer un point</button><button disabled id="cutRange">Retirer le passage</button><button disabled id="muteRange">Couper le son</button><output id="current"></output></div><div id="ranges"></div>')
  const segments=document.createElement('div')
@@ -130,7 +134,10 @@ function attachTimeline(video,box,start,end){
  })
  on(video,'pause',stopPreview)
  on(video,'timeupdate',cursor);on(video,'seeking',cursor)
+ if(end.value!=='')b=clamp(+end.value,min,duration)
+ a=clamp(+start.value||0,0,b-min)
  sync()
+ if(a)seek(a)
  // Un lecteur muet indépendant construit les vignettes sans déplacer la tête de lecture.
  const probe=document.createElement('video')
  function dispose(){probe.onloadedmetadata=probe.onseeked=null;probe.removeAttribute('src');probe.load()}
@@ -148,6 +155,6 @@ function attachTimeline(video,box,start,end){
   }
   probe.src=video.currentSrc
  }
- return ()=>{lifecycle.abort();stopPreview();dispose();box.replaceChildren();box.hidden=true;box.edits=[]
+ return ()=>{delete box.restore;lifecycle.abort();stopPreview();dispose();box.replaceChildren();box.hidden=true;box.edits=[]
   start.value=0;end.value='';start.removeAttribute('max');end.removeAttribute('max')}
 }

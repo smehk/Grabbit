@@ -1,4 +1,4 @@
-GRABBIT   /   Version 0.3.1 pour Windows x64
+GRABBIT   /   Version 0.4.0 pour Windows x64
 
 Lance Grabbit.exe. Garde le dossier tools et WebView2Loader.dll à côté de lui.
 Une seule fenêtre par session Windows. Relancer Grabbit restaure la fenêtre réduite.
@@ -32,13 +32,20 @@ La précision réelle dépend des images et des échantillons de la source.
 Place le curseur, clique sur Marquer un point, déplace le curseur puis choisis
 Retirer le passage ou Couper le son. Répète pour plusieurs passages.
 Un clic sur une plage sous la timeline la supprime. Le GIF ne contient jamais de son.
-Les modifications sont perdues en changeant d’outil. Exporte avant de changer.
+Les outils conservent ton travail jusqu’à la fermeture. Clear vide l’onglet actif.
+Colle un lien et lance l’outil pour récupérer puis traiter le média en une action.
+Utilise Réutiliser ou Envoyer vers pour travailler sur le même fichier.
+Transcrire permet de corriger le texte complet ou les segments horodatés.
+Exporte en TXT, SRT ou VTT. Le surlignage des mots est approximatif.
+Séparer permet de comparer les pistes. Spleeter est un module facultatif
+à installer depuis GitHub qui utilise sherpa-onnx sur ton PC.
+Les fichiers temporaires inutilisés se gèrent dans Réglages > Modules.
 Choisis un nouveau nom. Les originaux ne sont pas remplacés.
 
-Limites de cette première version
+Limites
 Si la limite de compression ne peut pas être respectée, augmente la taille cible. Certains codecs ne sont
 pas lisibles dans WebView2. La transcription Whisper Base fonctionne localement
-et peut faire des erreurs. La séparation utilise le centre et les côtés du signal
+et peut faire des erreurs. Le filtre stéréo utilise le centre et les côtés du signal
 stéréo et ne permet pas d’isoler parfaitement une voix. Plusieurs opérations
 GIF avancées restent indisponibles. L’historique est optionnel.
 L’application utilise Microsoft Edge WebView2, yt-dlp, FFmpeg, FFprobe, Deno et

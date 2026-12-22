@@ -2,10 +2,10 @@ param([switch]$Online)
 $ErrorActionPreference='Stop'
 $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Grabbit.smehk_is1'
 if(Test-Path $reg){throw 'Existing installation. Use a clean test account.'}
-$exe=(Resolve-Path 'dist/Grabbit-0.3.1-Setup-r2-x64.exe').Path
+$exe=(Resolve-Path 'dist/Grabbit-0.4.0-Setup-x64.exe').Path
 if(!$Online){
  $iss=[IO.File]::ReadAllText("$PWD/scripts/Grabbit.iss")
- $s=$iss.Replace('Grabbit-{#Version}-Setup-r2-x64','Grabbit-test-options').Replace('https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}', '{src}\{#Package}').Replace('{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip','{src}\..\.build\modules\ffprobe.zip').Replace('{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin','{src}\..\.build\modules\ggml-base.bin').Replace('external download','external')
+ $s=$iss.Replace('Grabbit-{#Version}-Setup-x64','Grabbit-test-options').Replace('https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}', '{src}\{#Package}').Replace('{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip','{src}\..\.build\modules\ffprobe.zip').Replace('{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin','{src}\..\.build\modules\ggml-base.bin').Replace('external download','external')
  if($s.Contains('Source: "https:') -or $s.Contains('Source: "{#ModulesURL}')){throw 'Unexpected network source'}
  [IO.File]::WriteAllText("$PWD/.build/modules-test.iss",$s,[Text.UTF8Encoding]::new($true))
  & .build/installer/compiler/ISCC.exe /Q .build/modules-test.iss
