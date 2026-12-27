@@ -22,7 +22,8 @@ try {
  $env:CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$env:USERPROFILE=/build"
  cargo @flags
  if($LASTEXITCODE){throw "Échec de compilation"}
- Copy-Item target/release/grabbit.exe "$stage\Grabbit.exe" -Force
+ $target=if($env:CARGO_TARGET_DIR){$env:CARGO_TARGET_DIR}else{"target"}
+ Copy-Item -LiteralPath "$target/release/grabbit.exe" -Destination "$stage\Grabbit.exe" -Force
  Copy-Item LICENSE,docs/LIRE-MOI.txt $stage -Force
  Copy-Item docs/FFmpeg-build.txt,docs/GPL-3.0.txt,docs/NOTICE.txt,docs/moteurs.sha256 "$stage\tools" -Force
  $cargoHome=if($env:CARGO_HOME){$env:CARGO_HOME}else{"$HOME\.cargo"}

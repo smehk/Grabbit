@@ -2,7 +2,7 @@ param([switch]$Online)
 $ErrorActionPreference='Stop'
 $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Grabbit.smehk_is1'
 if(Test-Path $reg){throw 'Existing installation. Use a clean test account.'}
-$exe=(Resolve-Path 'dist/Grabbit-0.4.0-Setup-x64.exe').Path
+$exe=(Resolve-Path 'dist/Grabbit-0.5.0-Setup-x64.exe').Path
 if(!$Online){
  $iss=[IO.File]::ReadAllText("$PWD/scripts/Grabbit.iss")
  $s=$iss.Replace('Grabbit-{#Version}-Setup-x64','Grabbit-test-options').Replace('https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}', '{src}\{#Package}').Replace('{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip','{src}\..\.build\modules\ffprobe.zip').Replace('{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin','{src}\..\.build\modules\ggml-base.bin').Replace('external download','external')

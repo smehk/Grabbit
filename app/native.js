@@ -71,13 +71,39 @@ window.addEventListener('error',e=>{if($('#note'))$('#note').textContent=e.messa
 
 const windowBar=$('header')
 function windowAction(cmd){window.ipc.postMessage(JSON.stringify({cmd}))}
-windowBar.insertAdjacentHTML('beforeend','<div id="winButtons"><button aria-label="Réduire" title="Réduire">'+i('minus')+'</button><button aria-label="Fermer" title="Fermer">'+i('close')+'</button></div>')
+windowBar.insertAdjacentHTML('beforeend','<div id="winButtons"><button aria-label="Réduire" title="Réduire">'+i('minus')+'</button><button id="maximize" aria-label="Agrandir" title="Agrandir">'+i('square')+'</button><button aria-label="Fermer" title="Fermer">'+i('close')+'</button></div>')
 $('#winButtons button').onclick=()=>windowAction('minimize')
 $('#winButtons button:last-child').onclick=()=>{
  if(($('.transfer[data-state=run]')||window.studio?.busy())&&!confirm('Interrompre les traitements en cours et fermer Grabbit ?'))return
  windowAction('close')
 }
-windowBar.onmousedown=e=>{if(!e.button&&!e.target.closest('button,input,select')){e.preventDefault();windowAction('drag')}}
+$('#maximize').onclick=()=>windowAction('maximize')
+window.windowState=max=>{
+ document.body.classList.toggle('maximized',max)
+ const button=$('#maximize')
+ button.title=max?'Restaurer':'Agrandir'
+ button.setAttribute('aria-label',button.title)
+ button.innerHTML=max?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h11v11H5zM8 8V5h11v11h-3"/></svg>':i('square')
+}
+windowBar.ondblclick=e=>{if(!e.target.closest('button,input,select'))windowAction('maximize')}
+windowBar.onmousedown=e=>{
+ if(e.button||e.target.closest('button,input,select'))return
+ e.preventDefault()
+ const drag=m=>{if(m.buttons!==1)return clear();if(Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)>3){clear();windowAction('drag')}}
+ const clear=()=>{window.removeEventListener('mousemove',drag);window.removeEventListener('mouseup',clear)}
+ window.addEventListener('mousemove',drag);window.addEventListener('mouseup',clear)
+}
+for(const edge of ['n','s','e','w','ne','nw','se','sw']){
+ const border=document.createElement('div')
+ border.className='sizeEdge'
+ const horizontal=edge==='n'||edge==='s',vertical=edge==='e'||edge==='w'
+ border.style.cssText='position:fixed;z-index:99999;cursor:'+edge+'-resize;width:'+(horizontal?'100%':vertical?'5px':'9px')+';height:'+(vertical?'100%':horizontal?'5px':'9px')+';'+(edge.includes('s')?'bottom':'top')+':0;'+(edge.includes('e')?'right':'left')+':0'
+ border.onmousedown=e=>{if(!e.button){e.preventDefault();window.ipc.postMessage(JSON.stringify({cmd:'resize',edge}))}}
+ document.body.append(border)
+}
+const frameStyle=document.createElement('style')
+frameStyle.textContent='.maximized .sizeEdge,:fullscreen .sizeEdge{display:none} @media(max-height:720px){body.v1 nav button,body.v1 nav button.plain{height:calc((100dvh - 132px)/10);min-height:37px}}'
+document.head.append(frameStyle)
 
 
 
@@ -107,3 +133,16 @@ function wordmark(){
 }
 wordmark()
 window.addEventListener('resize',wordmark)
+
+// Keep the original source ID separate from temporary recovered media.
+function recoveryLabel(copy){
+ if(!copy)return ''
+ if(copy.offset>0){
+  const t=Math.round(copy.offset*100)
+  return 'Récupération partielle · début à '+Math.floor(t/6000)+':'+String(Math.floor(t/100)%60).padStart(2,'0')+','+String(t%100).padStart(2,'0')
+ }
+ return 'Copie récupérée · à vérifier'
+}
+function recoveryFailure(e){
+ return /^(Installe FFprobe|Espace insuffisant|Récupération indisponible|Source modifiée)/.test(e?.message)?e.message:'Récupération impossible. Original conservé.'
+}

@@ -95,11 +95,11 @@
 #tools .mediaActions{background:#0d0d0d;border:1px solid #303030;border-radius:8px;padding:3px;gap:8px}
 #tools .mediaActions .studioVolume,#tools .mediaActions button{color:#fff}
 #tools .mediaActions input[type=range]{color:#fff;width:60px;--line:#444}
-#tools .mediaActions .studioVolume:not(:hover,:focus-within) input{display:none}
+
 #tools :is(.studioVolume,.mediaActions) button:hover{color:#ff6863}
 #tools .studioAudio span{white-space:nowrap}
 #tools .studioAudio .studioVolume{gap:0}
-@container (max-width:360px){#tools .studioAudio .studioVolume:not(:hover,:focus-within) input[type=range]{display:none}}
+
 @container (max-width:280px){#tools .studioAudio .duration{display:none}}
 
 /* A single source area, followed by the essential settings. */
@@ -309,5 +309,33 @@
  #pane .moduleCard{padding:10px 12px;margin-block:8px}
  #tools.loaded .work:has(#options details[open]) #film{height:36px}
  #tools.loaded .work:has(#options details[open]) .cutButtons{gap:4px;margin-right:4px}
+}
+/* Keep the transport stationary while fine-tuning the listening volume. */
+#tools .studioVolume{position:relative}
+#tools :is(.mediaActions,.studioAudio) .studioVolume input[type=range]{
+ position:absolute;z-index:4;right:0;bottom:100%;width:216px;height:42px;padding:0 12px;
+ box-sizing:border-box;border-radius:8px;color:var(--ink);background:var(--panel);box-shadow:0 3px 14px #0006;
+ visibility:hidden;opacity:0;transition:opacity .09s,visibility 0s .12s
+}
+#tools :is(.mediaActions,.studioAudio) .studioVolume:hover input[type=range]{
+ visibility:visible;opacity:1;transition-delay:.35s
+}
+#tools :is(.mediaActions,.studioAudio) .studioVolume:has(:focus-visible) input[type=range],
+#tools :is(.mediaActions,.studioAudio) .studioVolume input[type=range]:active{
+ visibility:visible;opacity:1;transition-delay:0s
+}
+/* Grow previews without stretching the form across a wide monitor. */
+@media(min-width:1400px){
+ #tools.loaded .work:has(#viewer :is(video,img)){
+  width:100%;max-width:calc(205dvh + 260px);
+  grid-template-columns:minmax(0,1fr) clamp(350px,23vw,480px);
+  column-gap:clamp(26px,2vw,44px)
+ }
+ #tools.loaded .work:not(.showResult):has(#viewer :is(video,img)){
+  grid-template-rows:auto 48px auto auto
+ }
+ #tools.loaded .work:not(.showResult) #viewer{--limit:calc(100dvh - 235px)}
+ #tools.loaded .work:has(#timeline:not([hidden])) #viewer{--limit:max(220px,100dvh - 405px)}
+ #tools.loaded .work.showResult:has(#viewer video){grid-template-columns:minmax(0,1fr) clamp(410px,34vw,760px)}
 }
 

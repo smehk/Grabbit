@@ -10,10 +10,6 @@ const playlist=document.createElement('label')
 playlist.innerHTML='<input type="checkbox"> Inclure les playlists'
 playlist.className='playlist'
 $('.bar').after(playlist)
-window.addEventListener('focus',async()=>{
- if(!read('preferences',{}).clipboard||area.value||!$('#tools').hidden||$('dialog[open]'))return
- try{const t=await navigator.clipboard.readText();if(/^https?:\/\/\S+$/i.test(t)){area.value=t;area.oninput()}}catch{}
-})
 status.insertAdjacentHTML('beforebegin','<button id="adjust" class="right" hidden>Personnaliser le lot</button><dialog id="individual"><h3>Formats par lien</h3><div></div><form method="dialog"><button>Terminé</button></form></dialog>')
 $('#adjust').onclick=()=>{
  const panel=$('#individual div');panel.replaceChildren()

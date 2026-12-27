@@ -1,8 +1,10 @@
 use super::*;
+#[path = "recovery.rs"]
+mod recovery;
 use std::sync::{OnceLock, RwLock};
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
-static ACCESS: RwLock<()> = RwLock::new(());
-fn base() -> &'static PathBuf {
+pub(super) static ACCESS: RwLock<()> = RwLock::new(());
+pub(super) fn base() -> &'static PathBuf {
     ROOT.get_or_init(|| {
         std::env::temp_dir().join(format!(
             "Grabbit-{}-{}",
@@ -14,12 +16,31 @@ fn base() -> &'static PathBuf {
         ))
     })
 }
+// Keep the original path and the output stamp for each repair, including edited versions.
+struct Repair {
+    original: PathBuf,
+    stamp: String,
+}
+static REPAIRS: std::sync::LazyLock<Mutex<HashMap<PathBuf, Repair>>> =
+    std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
+
+pub(super) fn verify_replacement(p: &Path, src: &Path, confirmed: bool) -> Result<()> {
+    let repairs = REPAIRS.lock().unwrap();
+    if let Some(repair) = repairs.get(p) {
+        if !confirmed || repair.original != src || repair.stamp != sort::file_stamp(&p.metadata().map_err(err)?) {
+            return Err("Récupération non confirmée ou modifiée. Original conservé.".into());
+        }
+    } else if confirmed || p.file_stem().is_some_and(|s| s == "recovered") {
+        return Err("Récupération introuvable. Original conservé.".into());
+    }
+    Ok(())
+}
 pub fn cleanup() {
     if let Some(path) = ROOT.get() {
         let _ = fs::remove_dir_all(path);
     }
 }
-fn path(files: &Files, id: &V) -> Result<PathBuf> {
+pub(super) fn path(files: &Files, id: &V) -> Result<PathBuf> {
     files
         .lock()
         .unwrap()
@@ -104,6 +125,9 @@ fn cache(v: &V, files: &Files) -> Result<V> {
             }
         }
     }
+    if keep.is_some() {
+        REPAIRS.lock().unwrap().retain(|p, _| p.is_file());
+    }
     Ok(json!(total))
 }
 fn split(dir: &Path, src: &Path, cancel: &AtomicBool) -> Result<Vec<PathBuf>> {
@@ -160,7 +184,16 @@ pub fn run(mut v: V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Re
     fs::create_dir_all(base()).map_err(err)?;
     fs::create_dir(&dir).map_err(err)?;
     let result = (|| {
+        let mut offset = None;
+        let mut repaired_from = None;
         let p = match s(&v, "action") {
+            "recover" => {
+                let src = path(files, &v["source"])?;
+                let (output, start) = recovery::recover(&src, &dir, cancel, &emit)?;
+                offset = Some(start);
+                repaired_from = Some(src);
+                output
+            }
             "fetch" => {
                 if !v["url"].is_string() {
                     return Err("URL".into());
@@ -180,6 +213,14 @@ pub fn run(mut v: V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Re
                 if !FORMATS.split_whitespace().any(|x| x == ext) {
                     return Err("Format".into());
                 }
+                if let Ok(input) = path(files, &v["source"]) {
+                    if let Some(repair) = REPAIRS.lock().unwrap().get(&input) {
+                        if repair.stamp != sort::file_stamp(&input.metadata().map_err(err)?) {
+                            return Err("La copie récupérée a changé. Rouvre le média.".into());
+                        }
+                        repaired_from = Some(repair.original.clone());
+                    }
+                }
                 let out = dir.join(format!("preview.{ext}"));
                 v["url"] = V::Null;
                 v["output"] = json!(out);
@@ -194,9 +235,16 @@ pub fn run(mut v: V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Re
         if p.parent() != Some(dir.as_path()) || !p.is_file() {
             return Err("Source absente".into());
         }
-        let entry = register(files, vec![p])[0].clone();
+        if let Some(original) = repaired_from {
+            let stamp = sort::file_stamp(&p.metadata().map_err(err)?);
+            REPAIRS.lock().unwrap().insert(p.clone(), Repair { original, stamp });
+        }
+        let mut entry = register(files, vec![p])[0].clone();
         if entry.is_null() {
             return Err("Source absente".into());
+        }
+        if let Some(start) = offset {
+            entry["offset"] = json!(start);
         }
         Ok(entry)
     })();

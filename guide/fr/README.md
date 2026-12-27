@@ -6,7 +6,7 @@
 
 ## Installer ou utiliser le ZIP
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-Setup-x64.exe"><img width="285" src="../../docs/art/setup-fr.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-core-x64.zip"><img width="195" src="../../docs/art/zip-fr.svg" alt="ZIP"></a>
 
 1. **Installateur** — Ouvre le fichier Setup. Choisis la langue et le dossier, puis les modules facultatifs et les raccourcis. Le menu Démarrer est coché par défaut. Une connexion est nécessaire pour télécharger Grabbit et, si besoin, WebView2.
 2. **Alternative portable** — Clique droit sur le ZIP → **Extraire tout**. Ouvre le dossier extrait et lance **Grabbit.exe**. Conserve le dossier tools et la DLL à côté de lui. [Obtenir WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) si nécessaire.
@@ -17,7 +17,7 @@ Choisis ta langue dans l’installateur ou au premier lancement du ZIP. Tu peux 
 
 Les mises à jour automatiques sont activées par défaut. Grabbit consulte GitHub au démarrage, télécharge la version en arrière-plan et l’installe à la fermeture après vérification. Clique sur **Mise à jour disponible** en haut à droite pour revoir les nouveautés. Pour passer en mode manuel, décoche **Mises à jour automatiques**, puis utilise **Vérifier maintenant** quand tu le souhaites.
 
-Si tu utilises la 0.1.0, ferme Grabbit et installe la 0.4.0 manuellement une fois.
+Si tu utilises la 0.1.0, ferme Grabbit et installe la 0.5.0 manuellement une fois.
 
 ## Installer uniquement les outils utiles
 
@@ -104,13 +104,25 @@ Choisis la langue parlée. Corrige le texte complet ou les segments horodatés. 
 
 Choisis le filtre stéréo ou installe Spleeter pour séparer les pistes localement par IA. Compare la voix et l’instrumental à l’original. Exporte une piste ou les deux. Certains sons peuvent rester mélangés.
 
+<a id="trier"></a>
+
+## Trier un dossier
+
+Dans **Trier**, choisis ton dossier et les types de médias. Avec l’installeur, tu peux aussi faire un clic droit sur un dossier dans l’Explorateur.
+
+- **Liste et Galerie** · Survole une vidéo pendant 1,3 seconde. Clique ou glisse sur la barre pour parcourir le clip.
+- **Individuel** · Utilise les flèches pour changer de média. Déplace le séparateur pour comparer les versions avant et après compression.
+- **File** · Continue le tri pendant la compression, la sauvegarde ou la vérification des doublons. Les comparaisons restent disponibles pendant la session.
+- **Récupération** · Si la lecture échoue, Grabbit tente une réparation locale. Vérifie le résultat, surtout le début et la fin. Dans **Sauvegarder**, choisis **Créer une copie** pour garder les deux versions ou **Remplacer l’original** pour envoyer l’ancienne à la corbeille. Le format peut changer.
+- **Réglages** · Personnalise les raccourcis et les notifications par outil. Ctrl + H ouvre l’historique par défaut.
+
 ## Vérifier et désinstaller
 
-Les fichiers sont non signés. Compare le résultat de PowerShell au fichier .sha256 correspondant de la [version GitHub](https://github.com/smehk/Grabbit/releases/tag/v0.4.0).
+Les fichiers sont non signés. Compare le résultat de PowerShell au fichier .sha256 correspondant de la [version GitHub](https://github.com/smehk/Grabbit/releases/tag/v0.5.0).
 
 ```powershell
-Get-FileHash .\Grabbit-0.4.0-Setup-x64.exe -Algorithm SHA256
-Get-FileHash .\Grabbit-0.4.0-core-x64.zip -Algorithm SHA256
+Get-FileHash .\Grabbit-0.5.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.5.0-core-x64.zip -Algorithm SHA256
 ```
 
 Ferme Grabbit. Pour la version installée, utilise **Paramètres Windows → Applications → Applications installées → Grabbit → Désinstaller**. Pour le ZIP, conserve tes médias et supprime le dossier extrait. Les préférences du profil Windows peuvent rester sur le PC.

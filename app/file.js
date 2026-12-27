@@ -57,7 +57,11 @@ const transfers=(()=>{
   get('b').textContent=j.title
   get('.info small').textContent=j.site+' · '+j.mode
   get('.inspect').title='Détails et ordre · '+j.title
-  get('.inspect').onclick=()=>{expanded=expanded===j?null:j;drawQueue()}
+  get('.inspect').onclick=e=>{
+   expanded=expanded===j?null:j
+   drawQueue()
+   if(expanded===j&&e.detail)window.grabbitPanel?.(get('.extra'),0,-5)
+  }
   get('.track').setAttribute('aria-label',j.title)
   const main=button('Pause','pause',()=>act(j))
   get('.itemHead').append(main,button('Retirer','close',()=>remove(j)))
@@ -81,7 +85,7 @@ const transfers=(()=>{
    j.ui.previous=signature
    const percent=Math.min(100,Math.floor(j.progress*100)),active=j.state==='run'
 
-   get('.track div').style.width=(100*j.progress)+'%'
+   get('.track div').style.transform='scaleX('+Math.max(0,Math.min(1,j.progress))+')'
    get('.track').setAttribute('aria-valuenow',percent)
    get('.itemStats span').textContent=active?percent+' %':stateNames[j.state]+(j.progress>0&&j.progress<1?' · '+percent+' %':'')
    get('b').textContent=j.title
@@ -109,8 +113,8 @@ const transfers=(()=>{
     if(event.progress!=null){j.progress=event.progress;j.speed=event.speed||''}
     if(j.ui)meters(j)
    })
-   task.then(file=>{if(!jobs.includes(j))return;j.output=file;j.progress=1;j.state='done';historyAdd(file);pendingOutcome??='success'},
-   e=>{if(!jobs.includes(j)||e.message==='Annulé')return;j.message=e.message;j.state='error';expanded=j;pendingOutcome='error'})
+   task.then(file=>{if(!jobs.includes(j))return;j.output=file;j.progress=1;j.state='done';historyAdd(file);window.alerts?.send(0,'Téléchargement terminé · '+j.title,false,file);pendingOutcome??='success'},
+   e=>{if(!jobs.includes(j)||e.message==='Annulé')return;j.message=e.message;window.alerts?.send(0,j.title+' · '+j.message,true);j.state='error';expanded=j;pendingOutcome='error'})
    .finally(()=>{j.task=null;if(jobs.includes(j))scheduleRedraw()})
   }
   const active=jobs.filter(j=>j.state==='run').length,done=jobs.filter(j=>j.state==='done').length
@@ -131,6 +135,7 @@ const transfers=(()=>{
    node.dataset.state=j.state
    const [label,icon]={run:['Pause','pause'],pause:['Reprendre','play'],wait:['Prioriser','play'],done:['Afficher dans le dossier','folder'],error:['Réessayer','retry']}[j.state]
    main.title=label;main.setAttribute('aria-label',label);main.innerHTML=i(icon)
+   if(j.state==='done')window.grabbitFeedback?.(main.querySelector('svg'))
    }
    get('.extra').hidden=expanded!==j;get('.inspect').setAttribute('aria-expanded',expanded===j)
    up.disabled=n===0;down.disabled=n===jobs.length-1

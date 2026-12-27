@@ -25,7 +25,7 @@ pub(super) fn local(p: &Path) -> Result<()> {
     Ok(())
 }
 
-fn source_url(link: &str) -> Result<url::Url> {
+pub(super) fn source_url(link: &str) -> Result<url::Url> {
     let u = url::Url::parse(link).map_err(err)?;
     let blocked = match u.host() {
         Some(url::Host::Domain(name)) => {
@@ -138,6 +138,11 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
     if !folder.is_dir() {
         return Err("Dossier introuvable".into());
     }
+    let gif=s(v,"format")=="GIF";
+    if let Some(ext)=direct::extension(&u){
+        if !s(v,"format").starts_with("Audio") && (!gif || ext=="gif"){return direct::fetch(&u,&folder,v,cancel)}
+    }
+    let twitter=u.host_str().is_some_and(|h|h=="x.com"||h=="twitter.com"||h.ends_with(".twitter.com")||h.ends_with(".x.com"));
     let pref = &v["pref"];
     let mode = s(v, "format");
     let ext = mode.split('-').last().unwrap_or("").to_lowercase();
@@ -172,6 +177,10 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
         .arg("--js-runtimes").arg(format!("deno:{}",tools().join("deno.exe").display()))
         .arg("-P")
         .arg(&folder);
+    if !twitter && v["fallback"]==true { c.arg("--force-generic-extractor"); }
+    if twitter {
+        c.args(["--extractor-args",if v["fallback"]==true{"twitter:api=syndication"}else{"twitter:api=graphql"}]);
+    }
     let name = s(v, "name");
     let template = if !name.is_empty() {
         format!(
@@ -190,7 +199,7 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
         }
         .into()
     };
-    let silent = mode.starts_with("Sans");
+    let silent = mode.starts_with("Sans")||gif;
     if silent && v["playlist"] == true {
         return Err("Pour une exportation sans son, choisis une vidéo à la fois.".into());
     }
@@ -259,9 +268,9 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
             .map(|x| format!("(ba[language^={x}]/ba)"))
             .unwrap_or("ba".into());
         let selector = if mode.starts_with("Sans") {
-            format!("bv{filter}/b{filter}")
+            format!("bv{filter}/b{filter}/b*{filter}[vcodec!=none]")
         } else {
-            format!("bv{filter}+{audio}/b{filter}/bv{filter}")
+            format!("bv{filter}+{audio}/b{filter}/bv{filter}/b*{filter}[vcodec!=none]")
         };
         c.args(["-f", &selector]);
         match s(pref, "codec").split_whitespace().next().unwrap_or("") {
@@ -282,7 +291,7 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
     }
     c.args(["--", u.as_str()]);
     let mut result = String::new();
-    run(c, cancel, |line| {
+    let attempt=run(c, cancel, |line| {
         if let Some(x) = line.strip_prefix("TITLE ") {
             emit(json!({"title":x}))
         }
@@ -299,7 +308,11 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
                 .unwrap_or(0.0);
             emit(json!({"progress":percent/100.,"speed":parts.next()}))
         }
-    })?;
+    });
+    if attempt.is_err()&&(twitter||attempt.as_ref().err().is_some_and(|e|e.contains("Unsupported URL")||e.contains("Unable to extract")))&&v["fallback"]!=true&&result.is_empty()&&!cancel.load(Ordering::Relaxed){
+        let mut retry=v.clone();retry["fallback"]=json!(true);return download(&retry,cancel,emit)
+    }
+    attempt?;
     if result.is_empty() {
         return Err("Aucun fichier téléchargé".into());
     }
@@ -326,7 +339,8 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
                 .take(120)
                 .collect()
         };
-        let dest = folder.join(format!("{stem}-muet.{suffix}"));
+        let dest = if gif{folder.join(format!("{stem}.gif"))}else{folder.join(format!("{stem}-muet.{suffix}"))};
+        if dest.exists(){let _=fs::remove_file(p);return Err("Nom déjà utilisé".into())}
         let mut copy = exe("ffmpeg");
         copy.args([
             "-v",
@@ -337,9 +351,11 @@ fn download(v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<V> {
             "file,pipe",
             "-i",
         ])
-        .arg(&p)
-        .args(["-map", "0:v:0", "-an", "-c:v", "copy"])
-        .arg(&dest);
+        .arg(&p);
+        if gif{
+            copy.args(["-an","-vf","fps=20,scale='min(960,iw)':-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer","-loop","0"]);
+        }else{copy.args(["-map","0:v:0","-an","-c:v","copy"]);}
+        copy.arg(&dest);
         let done = run(copy, cancel, |_| {});
         let _ = fs::remove_file(&p);
         done?;
@@ -426,6 +442,33 @@ pub fn execute(v: &V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> R
     Ok(json!(dest))
 }
 fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<()> {
+    let compression=num(v,"size",0.)>0. && out.extension().is_some_and(|e|e=="mp4");
+    let mode=s(v,"encoder");
+    if compression && mode!="CPU" {
+        let simple=v["crop"].is_null() && s(v,"ratio").is_empty()
+            && v["edits"].as_array().is_none_or(Vec::is_empty)
+            && num(v,"start",0.)==0. && v["end"].is_null();
+        // A filter graph needs host frames. Plain clips can stay on the GPU.
+        for gpu_decode in [true,false] {
+            if gpu_decode && !simple {continue}
+            if cancel.load(Ordering::Relaxed){return Err("Annulé".into())}
+            emit(json!({"encoder":"NVENC","progress":0.0}));
+            match encode_mode(src,out,v,cancel,emit,true,gpu_decode) {
+                Ok(())=>return Ok(()),
+                Err(e)=>{
+                    if out.exists(){fs::remove_file(out).map_err(err)?}
+                    if cancel.load(Ordering::Relaxed){return Err("Annulé".into())}
+                    if !gpu_decode && mode=="NVIDIA NVENC" {
+                        return Err(format!("Échec NVENC. Essaie Auto ou CPU. {e}"));
+                    }
+                }
+            }
+        }
+    }
+    if compression{emit(json!({"encoder":"CPU","progress":0.0}));}
+    encode_mode(src,out,v,cancel,emit,false,false)
+}
+fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nvenc:bool,gpu_decode:bool)->Result<()>{
     let ext = out.extension().unwrap().to_str().unwrap();
     if matches!(ext, "txt" | "srt") {
         let model = tools().join("ggml-base.bin");
@@ -492,6 +535,7 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
     let start = num(v, "start", 0.);
     let end = num(v, "end", duration).min(duration);
     let mut c = exe("ffmpeg");
+    if gpu_decode { c.args(["-hwaccel","cuda","-hwaccel_output_format","cuda"]); }
     c.args([
         "-v",
         "error",
@@ -563,6 +607,12 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
         ));
     }
     if moving {
+        if let Some(rect)=v["crop"].as_array(){
+            if rect.len()!=4{return Err("Cadre invalide".into())}
+            let [x,y,w,h]=std::array::from_fn(|i|rect[i].as_f64().unwrap_or(-1.));
+            if x<0.||y<0.||w<=0.||h<=0.||x+w>1.00001||y+h>1.00001{return Err("Cadre hors limites".into())}
+            vf.push(format!("crop=trunc(iw*{w}/2)*2:trunc(ih*{h}/2)*2:iw*{x}:ih*{y}"));
+        }
         if let Some((x, y)) = s(v, "ratio").split_once(':') {
             let ratio = x.parse::<f64>().map_err(err)? / y.parse::<f64>().map_err(err)?;
             let (h, w) = match s(v, "anchor") {
@@ -626,7 +676,7 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
         if vf.is_empty() {
             vf.push("null".into())
         }
-        graph.push(format!("[{video_in}]{}[vo]", vf.join(",")));
+        if !gpu_decode {graph.push(format!("[{video_in}]{}[vo]", vf.join(",")));}
     }
     if audio && !s(v,"track").is_empty() {
         if !streams.iter().any(|x|x["codec_type"]=="audio" && x["channels"].as_u64().unwrap_or(0)>=2) {
@@ -641,7 +691,7 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
         c.arg("-filter_complex").arg(graph.join(";"));
     }
     if moving {
-        c.args(["-map", "[vo]"]);
+        c.args(["-map", if gpu_decode {"0:v:0"}else{"[vo]"}]);
     }
     if sound {
         c.args(["-map", &audio_in]);
@@ -649,6 +699,10 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
 
     if image {
         c.args(["-frames:v", "1"]);
+        if ext=="webp"&&num(v,"size",0.)>0.{
+            let fraction=num(v,"size",0.)*1e6/src.metadata().map_err(err)?.len().max(1) as f64;
+            c.args(["-quality",&(fraction*100.).clamp(5.,96.).to_string()]);
+        }
         if ext=="avif" {
             c.args(["-c:v","libaom-av1","-still-picture","1","-cpu-used","6","-crf","22"]);
         } else if ext!="webp" {
@@ -657,6 +711,14 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
     }
     if moving && !anim && !image {
         if ["mp4", "mkv", "mov", "m4v", "ts"].contains(&ext) {
+            if nvenc {
+                let (preset,lookahead)=match s(v,"preset"){
+                    "Rapidité"=>("p3","8"),
+                    _=>("p5","20"),
+                };
+                c.args(["-c:v","h264_nvenc","-preset",preset,"-tune","hq","-rc","vbr",
+                    "-multipass","qres","-rc-lookahead",lookahead,"-bf","3","-b_ref_mode","middle"]);
+            } else {
             c.args([
                 "-c:v",
                 "libx264",
@@ -667,6 +729,7 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
                     _ => "medium",
                 },
             ]);
+            }
             if sound {
                 c.args(["-c:a", "aac", "-b:a", "160k"]);
             }
@@ -677,14 +740,20 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
                     return Err("Taille trop petite pour cette durée".into());
                 }
                 let rate = rate.min(500_000);
-                c.args([
-                    "-b:v",
-                    &format!("{rate}k"),
-                    "-maxrate",
-                    &format!("{rate}k"),
-                    "-bufsize",
-                    &format!("{}k", 2 * rate),
-                ]);
+                c.args(["-b:v",&format!("{rate}k")]);
+                if nvenc {
+                    c.args(["-maxrate",&format!("{}k",2*rate),"-bufsize",&format!("{}k",2*rate)]);
+                } else if s(v,"preset")=="Qualité" && out.starts_with(session::base()) {
+                    let log=out.with_extension("pass");
+                    let mut pass=exe("ffmpeg");
+                    pass.args(c.get_args()).args(["-pass","1","-passlogfile"]).arg(&log).args(["-f","null","-"]);
+                    run(pass,cancel,|line|{
+                        if let Some(t)=line.strip_prefix("out_time_us=").and_then(|x|x.parse::<f64>().ok()){
+                            emit(json!({"progress":(t/1e6/total*0.4).clamp(0.,0.4)}))
+                        }
+                    })?;
+                    c.args(["-pass","2","-passlogfile"]).arg(log);
+                }
             } else {
                 c.args(["-crf", "18"]);
             }
@@ -693,12 +762,13 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
     if audio && ["mp3", "m4a", "opus", "ogg"].contains(&ext) {
         c.args([
             "-b:a",
-            &format!("{}k", num(v, "rate", 192.).clamp(8., 320.)),
+            &format!("{}k", if total>0.&&num(v,"size",0.)>0.{(num(v,"size",0.)*7550./total).clamp(16.,320.).floor()}else{num(v,"rate",192.).clamp(8.,320.)}),
         ]);
     }
     if v["metadata"] == false {
         c.args(["-map_metadata", "-1"]);
     }
+    let second=c.get_args().any(|a|a=="-pass");
     c.arg(out);
     run(c, cancel, |line| {
         if let Some(t) = line
@@ -706,7 +776,7 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
             .and_then(|x| x.parse::<f64>().ok())
         {
             if total > 0. {
-                emit(json!({"progress":(t/1e6/total).clamp(0.,0.99)}))
+                emit(json!({"progress":if second{0.4+0.6*(t/1e6/total).clamp(0.,0.99)}else{(t/1e6/total).clamp(0.,0.99)}}))
             }
         }
     })

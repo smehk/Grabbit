@@ -44,11 +44,42 @@ function sendTo(f){
 const types=['video/*,audio/*,image/*','video/*','video/*','image/*,video/*','video/*,audio/*','audio/*,video/*']
 const accept=(n,f)=>types[n].includes(kind(f)+'/')
 window.studio={
+ select:n=>navigate(n,true),
+ get active(){return active},
+ shortcut(action){
+  if(active===6)return window.sorter.shortcut(action)
+  if(active<0){
+   if(action==='run'){$('.bar .right').click();return true}
+   return false
+  }
+  const page=pages[active],root=page.root
+  if(action==='undo'||action==='redo'){page.undo(action==='redo');return true}
+  if(action==='run'){root.querySelector('.prepare')?.click();return true}
+  if(action==='save'){
+   const buttons=root.querySelectorAll('.outputs .row button')
+   const button=root.querySelector('.outputs>button')||buttons[buttons.length-1]
+   if(!button||button.disabled||!button.offsetWidth)return false
+   button.click();return true
+  }
+  const clips=[...root.querySelectorAll('video,audio')].filter(el=>el.tagName==='VIDEO'?el.offsetWidth:el.parentElement.offsetWidth)
+  const v=clips.find(el=>!el.paused)||clips[0]
+  if(!v)return false
+  if(action==='play')v.paused?v.play().catch(()=>{}):v.pause()
+  else if(action==='mute')v.muted=!v.muted
+  else if(action==='full'&&v.tagName==='VIDEO'){
+   if(document.fullscreenElement)document.exitFullscreen()
+   else v.parentElement.requestFullscreen().catch(()=>{})
+  }else if(['back','ahead'].includes(action))v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+(action==='back'?-5:5)))
+  else return false
+  return true
+ },
+ showSorter(){navigate(6)},
  remember(f){remember(f);if(active>=0)pages[active]?.refresh()},
  busy:()=>pages.some(p=>p.busy()),
- hasWork:()=>pages.some(p=>p.busy()||p.ids().length||p.root.querySelector('#sourceLink').value),
+ hasWork:()=>pages.some(p=>p.busy()||p.ids().length||p.root.querySelector('#sourceLink')?.value),
  async cache(clear){
   if(clear&&this.busy())throw Error('Busy')
+  if(clear)window.sorter?.forgetInactiveCopies()
   const keep=clear?pages.flatMap(p=>p.ids()):undefined
   const bytes=await native('session',{action:'cache',keep})
   if(clear){
@@ -58,21 +89,79 @@ window.studio={
   return bytes
  }
 }
-window.nativeDrop=batch=>{if(active>=0)pages[active].accept(batch);else $('#batchStatus').textContent='Sélectionne un outil avant de déposer ton fichier.'}
-window.addEventListener('focus',()=>pages[active]?.clipboard())
+window.nativeDrop=batch=>{settleTrip();if(active>=0)pages[active].accept(batch);else $('#batchStatus').textContent='Sélectionne un outil avant de déposer ton fichier.'}
 document.addEventListener('keydown',e=>{
- if(active<0||$('dialog[open]')||!e.ctrlKey||e.altKey)return
+ if(active===6||active<0||$('dialog[open]')||!e.ctrlKey||e.altKey)return
  const k=e.key.toLowerCase()
  if(k==='v'&&!e.target.matches?.('input,textarea,[contenteditable]')){e.preventDefault();pages[active].paste()}
- if(['z','y'].includes(k)&&!e.target.matches?.('input,textarea,[contenteditable]')){e.preventDefault();pages[active].undo(k==='y'||e.shiftKey)}
+
 })
-function navigate(n){
+// Only direct tab navigation slides. Imports, Explorer and Send to must
+// select their target synchronously, even during the first captured frame.
+const html=document.documentElement,slides=$('[name=tabTransitions]')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let trip=null
+function finishTrip(t,complete=true){
+ if(trip!==t)return
+ trip=null
+ clearTimeout(t.deadline)
+ delete html.dataset.slide
+ html.style.removeProperty('--old-y')
+ if(complete)t.after?.()
+}
+function interruptTrip(complete){
+ if(!trip)return
+ const t=trip
+ t.effect.skipTransition()
+ finishTrip(t,complete)
+}
+function settleTrip(){
+ if(!trip)return
+ const target=trip.target
+ interruptTrip()
+ if(active!==target)showPage(target)
+}
+function navigate(n,animate=false){
+ const interrupted=!!trip
+ interruptTrip(n===active)
+ if(n===active)return
+ if(!animate||interrupted||!slides.checked||!html.classList.contains('motion-on')||
+    reduced.matches||document.hidden||document.fullscreenElement||
+    typeof document.startViewTransition!=='function'){
+  showPage(n)
+  return
+ }
+ const t=trip={target:n}
+ html.dataset.slide=n>active?'down':'up'
+ if(window.scrollY)html.style.setProperty('--old-y',-window.scrollY+'px')
+ try{
+  t.effect=document.startViewTransition(()=>{if(trip===t)showPage(n)})
+ }catch{
+  finishTrip(t)
+  showPage(n)
+  return
+ }
+ // Don't hold navigation for a slow frame capture. Chromium rejects ready
+ // on skip, but may still invoke the update callback on a later frame.
+ t.deadline=setTimeout(()=>{if(trip===t)settleTrip()},150)
+ t.effect.ready.then(()=>clearTimeout(t.deadline),()=>clearTimeout(t.deadline))
+ t.effect.finished.then(()=>finishTrip(t),()=>finishTrip(t))
+}
+window.addEventListener('resize',settleTrip)
+document.addEventListener('visibilitychange',settleTrip)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'||e.ctrlKey)settleTrip()
+},true)
+document.addEventListener('toggle',e=>{
+ if(e.target.matches('dialog[open]'))settleTrip()
+},true)
+for(const target of [slides,$('#motion'),reduced])target.addEventListener('change',settleTrip)
+function showPage(n){
  const downloading=n===-1
- if(!downloading&&!tools.hidden&&active===n)return
  document.body.classList.toggle('using-tool',!downloading)
  syncIdle()
  tools.hidden=downloading
- for(const [j,b] of [home,...document.querySelectorAll('nav .toolLink')].entries()){
+ for(const [j,b] of [home,...document.querySelectorAll('nav .toolLink,nav .sortLink')].entries()){
   const selected=j===n+1
   b.classList.toggle('on',selected)
   b.classList.toggle('plain',!selected)
@@ -81,28 +170,39 @@ function navigate(n){
  }
  pages[active]?.leave()
  active=n
+ tools.classList.toggle('sorting',n===6)
+ if(n===6){window.addons?.tool(-1);pages[6]=window.sorter}
  if(downloading)input.focus({preventScroll:true})
  else{
   const page=pages[n]??=create(n)
   tools.replaceChildren(page.root)
-  page.enter()
+  // A modal would float between the two moving screens.
+  const after=page.enter()
+  if(trip)trip.after=after
+  else after?.()
  }
- window.addons?.tool(n)
+ if(n!==6)window.addons?.tool(n)
  window.scrollTo(0,0)
 }
 home.setAttribute('aria-current','page')
-home.onclick=()=>navigate(-1)
+home.onclick=()=>navigate(-1,true)
 const spacer=home.nextElementSibling
 names.forEach((t,n)=>{
  const b=document.createElement('button')
  b.className='plain toolLink'
+ b.dataset.toolIcon=icons[n]
  b.innerHTML=i(icons[n])+'<span>'+labels[n]+'</span>'
  b.setAttribute('aria-label',t)
- b.onclick=()=>navigate(n)
+ b.onclick=()=>navigate(n,true)
  spacer.before(b)
 })
+const sortButton=document.createElement('button')
+sortButton.className='plain sortLink'
+sortButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span>Trier</span>'
+sortButton.onclick=()=>navigate(6,true)
+spacer.before(sortButton)
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!document.fullscreenElement&&!tools.hidden&&!$('dialog[open]'))navigate(-1)
+ if(active!==6&&e.key==='Escape'&&!document.fullscreenElement&&!tools.hidden&&!$('dialog[open]'))navigate(-1)
 })
 
 function create(index){
@@ -122,7 +222,6 @@ function create(index){
   tools.classList.toggle('loaded',!!files.length)
   tools.scrollTop=scroll
   source();if(!$('.reuse').hidden)reuse()
-  clipboard()
  }
  function reuse(){
   const list=$('.reuse');list.replaceChildren()
@@ -131,12 +230,11 @@ function create(index){
   }
   if(!list.childElementCount)list.textContent='Aucun média'
  }
- async function clipboard(force=false){
-  if(!force&&(!read('preferences',{}).clipboard||files.length||link.value||document.querySelector('dialog[open]')))return
+ async function clipboard(){
   try{
    const t=(await navigator.clipboard.readText()).trim()
-   if(active===index&&(force||!link.value)&&/^https?:\/\//i.test(t)&&!files.length&&!running){link.value=t;source()}
-  }catch{if(force)link.focus()}
+   if(active===index&&/^https?:\/\//i.test(t)&&!files.length&&!running){link.value=t;source()}
+  }catch{link.focus()}
  }
  function source(){
   if(files.length||running)return
@@ -152,16 +250,24 @@ function create(index){
  }
  link.oninput=()=>{source();result.textContent=''}
  link.onkeydown=e=>{
-  if(e.key==='Enter'&&!e.shiftKey&&(!multi||e.ctrlKey)){e.preventDefault();form.requestSubmit()}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!multi){e.preventDefault();form.requestSubmit()}
  }
- $('.sources button').onclick=()=>{
+ $('.sources button').onclick=e=>{
   $('.reuse').hidden=!$('.reuse').hidden
   $('.sources button').setAttribute('aria-expanded',!$('.reuse').hidden)
-  if(!$('.reuse').hidden)reuse()
+  if(!$('.reuse').hidden){
+   reuse()
+   if(e.detail)window.grabbitPanel?.($('.reuse'),0,-5)
+  }
  }
- $('.paste').onclick=()=>clipboard(true)
- root.ondragover=e=>e.preventDefault()
+ $('.paste').onclick=()=>clipboard()
+ root.ondragover=e=>{
+  e.preventDefault()
+  if(!files.length&&!running)root.classList.add('overFile')
+ }
+ root.ondragleave=e=>{if(!root.contains(e.relatedTarget))root.classList.remove('overFile')}
  root.ondrop=e=>{
+  root.classList.remove('overFile')
   e.preventDefault()
   const t=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')
   if(!files.length&&!running&&/^https?:\/\//i.test(t)){link.value=t;source()}
@@ -196,7 +302,7 @@ function resetSource(){
  clean();files=[];picker.value='';link.value='';$('#out').textContent=''
  const type=['un fichier','ta vidéo','ta vidéo','ton média','ton fichier','ton fichier'][index]
  const hint=['Vidéo, audio ou image','MP4, MOV, WebM, MKV…','MP4, MOV, WebM, MKV…','Vidéo, GIF ou image','Vidéo ou audio','Vidéo ou audio'][index]
- drop.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21v5q0 2 3 2h20q3 0 3-2v-5M16 4v17m-7-10 7-7 7 7"/></svg><span>Dépose '+type+' ici<small>'+hint+'</small></span><b>Parcourir</b>'
+ drop.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21v5q0 2 3 2h20q3 0 3-2v-5"/><path class="liftFile" d="M16 4v17m-7-10 7-7 7 7"/></svg><span>Dépose '+type+' ici<small>'+hint+'</small></span><b>Parcourir</b>'
 }
 function render(n){
  index=n;$('#toolName').textContent=names[n]
@@ -258,7 +364,7 @@ function mountVideo(video,parent=view){
   else video.pause()
  }
  video.onkeydown=e=>{
-  if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)video.click()}
+  if(e.key==='Enter'){e.preventDefault();if(!e.repeat)video.click()}
  }
  stage.prepend(video);parent.append(stage)
 }
@@ -272,12 +378,37 @@ function preview(){
  frame.style.setProperty('--ratio',ratio)
  media.style.objectPosition=['center','top','bottom','left','right'][$('#anchor')?.selectedIndex??0]
 }
+function recoverPlayer(el,f){
+ if(el!==media||files[0]!==f||el.error?.code===1)return
+ if(f.recovered){
+  result.textContent='Aperçu de la copie indisponible. Original conservé.'
+  return
+ }
+ if(running||output.childElementCount||el.repairStarted)return
+ el.repairStarted=true
+ task(async(call,check)=>{
+  result.textContent='Récupération locale en cours…'
+  let copy
+  try{copy=await call({action:'recover',source:f.id})}
+  catch(e){throw Error(recoveryFailure(e))}
+  check()
+  if(!copy?.url||!Number.isInteger(copy.id))throw Error(recoveryFailure())
+  if(el!==media)return
+  const name=f.name.replace(/\.[^.]+$/,'')+' - récupéré.'+copy.name.split('.').pop()
+  const recovered=remember({...copy,name,recovered:true})
+  const batch=[recovered,...files.slice(1)]
+  loadFiles(batch)
+  bindSend()
+  resetHistory()
+ })
+}
 function loadFiles(batch){
  if(!batch.length)return
  resetSource();files=Array.from(batch).slice(0,picker.multiple?batch.length:1)
  const f=files[0]
  const type=kind(f)
  drop.textContent=files.length>1?files.length+' × '+f.name:f.name+' · '+(f.size/1e6).toFixed(2)+' Mo'
+ if(f.recovered)drop.textContent=recoveryLabel(f)+' · '+drop.textContent
  url=f.url
  media=document.createElement(type==='image'?'img':type==='audio'?'audio':'video')
  media.playsInline=true
@@ -292,12 +423,12 @@ function loadFiles(batch){
  else if(media.tagName==='AUDIO')mountAudio(media,view)
  else view.append(media)
  listen(media);media.src=url;preview()
- media.onerror=()=>$('#out').textContent='Aperçu indisponible dans ce navigateur.'
+ media.onerror=ev=>recoverPlayer(ev.currentTarget,f)
 }
 
 function resetHistory(){history=[];pos=-1;record()}
 function snapshot(){
- return JSON.stringify([Array.from(form.querySelectorAll('input,select'),x=>x.type==='checkbox'?x.checked:x.value),timeline.edits||[]])
+ return JSON.stringify([Array.from(form.querySelectorAll('input,select'),x=>x.type==='checkbox'?x.checked:x.value),timeline.edits||[],timeline.pending||[]])
 }
 function record(){
  const value=snapshot()
@@ -308,7 +439,7 @@ function record(){
 }
 function undo(redo){
  if(running||index===4&&output.childElementCount||!history[pos+(redo?1:-1)])return
- const [values,edits]=JSON.parse(history[pos+=redo?1:-1])
+ const [values,edits,ranges]=JSON.parse(history[pos+=redo?1:-1])
  values.forEach((value,j)=>{
   const el=form.querySelectorAll('input,select')[j]
   if(!el)return
@@ -318,7 +449,7 @@ function undo(redo){
    if(['operation','family','stemType','method'].includes(el.id))el.onchange?.()
   }
  })
- timeline.restore?.(edits);preview();invalidate()
+ timeline.restore?.(edits,ranges);preview();invalidate()
 }
 function displayResult(show){
  root.querySelectorAll('video,audio').forEach(el=>el.pause())
@@ -335,7 +466,11 @@ function displayResult(show){
 function finishPreview(){
  if(!output.childElementCount)return
  if(index!==4){
-  const toggle=button('',()=>displayResult(!root.classList.contains('showResult')))
+  const toggle=button('',e=>{
+   const show=!root.classList.contains('showResult')
+   displayResult(show)
+   if(e.detail)window.grabbitPanel?.(show?output.querySelector('.row'):form,0,5)
+  })
   toggle.className='switchPreview'
   $('#toolName').after(toggle)
  }
@@ -369,13 +504,16 @@ function acceptFiles(batch,fromLink=false){
  batch.forEach(remember)
  $('.sources').hidden=$('.remote').hidden=$('.reuse').hidden=true
  drop.hidden=false
- root.classList.remove('linked');loadFiles(batch);drop.disabled=true
+ root.classList.remove('linked','overFile');loadFiles(batch);drop.disabled=true
+ bindSend()
+ resetHistory()
+}
+function bindSend(){
  const pick=document.createElement('select')
  pick.dataset.literal=''
  files.forEach((f,i)=>pick.add(new Option(f.name,i)))
  const send=()=>$('.send').replaceChildren(...(files.length>1?[pick]:[]),sendTo(files[+pick.value]))
  pick.onchange=send;send()
- resetHistory()
 }
 function lock(busy){
  root.classList.toggle("processing",busy)
@@ -391,14 +529,16 @@ function lock(busy){
  if(!busy&&index===1)$('#size').oninput()
  timeline.inert=busy
 }
-function task(work){
+function task(work,exporting=false){
  if(running)return
  const id=++epoch
  const check=()=>{if(id!==epoch)throw Error('Annulé')}
  async function call(data,prefix=''){
   check()
+  let backend=''
   const p=native('session',data,m=>{
-   if(id===epoch&&Number.isFinite(m.progress))result.textContent=prefix+Math.round(m.progress*100)+' %'
+   if(m.encoder)backend=m.encoder+' · '
+   if(id===epoch&&Number.isFinite(m.progress))result.textContent=prefix+backend+Math.round(m.progress*100)+' %'
   })
   requests.add(p)
   try{const r=await p;check();return r}finally{requests.delete(p)}
@@ -406,9 +546,10 @@ function task(work){
  running=true;lock(true);mark('busy');result.textContent='Traitement sur ce PC…'
  return Promise.resolve().then(()=>work(call,check)).then(()=>{
   check();mark('ok')
+  if(!exporting)window.alerts?.send(index+1,'Traitement terminé')
   if(!result.childElementCount)result.textContent=''
- }).catch(e=>{if(id===epoch){result.textContent=e.message;mark('error')}}).finally(()=>{
-  if(id===epoch){running=null;lock(false)}
+ }).catch(e=>{if(id===epoch){result.textContent=e.message;mark('error');window.alerts?.send(index+1,e.message,true)}}).finally(()=>{
+  if(id===epoch){running=null;lock(false);if(media?.error&&!media.repairStarted&&!files[0]?.recovered)recoverPlayer(media,files[0])}
  })
 }
 function cancel(){
@@ -462,7 +603,7 @@ function settings(){
  }
 
  const ext=(index===0||index===5?vals.Format:index===3?vals.Sortie:index===4?'srt':'mp4').toLowerCase()
- const data={action:"render",ext,metadata:read('preferences',{}).metadata!==false,edits:$('#timeline').edits||[],
+ const data={action:"render",ext,encoder:read('preferences',{}).encoder||'Auto',metadata:read('preferences',{}).metadata!==false,edits:$('#timeline').edits||[],
  start:+$('#startTime')?.value||0,end:+$('#endTime')?.value||undefined,ratio:vals.Recadrage,anchor:vals['Point de départ'],
  size:index===1?Number($('#size').value.replace(',','.')):0,reduce:vals['Réduire la résolution si nécessaire'],preset:vals.Priorité,
  animated:vals.Catégorie==='Animation',gif:index===3,speed:+vals.Multiplicateur||1,fx:vals.Angle||vals.Effet,reverse:vals.Inverser,boomerang:vals['Aller-retour'],loop:+vals['Boucles (0 = infini)']||0,
@@ -486,10 +627,10 @@ function saveResults(list){
    if(!path)return
    if(!path.toLowerCase().endsWith('.'+name.split('.').pop()))throw Error('Format')
    await call({action:'export',source:f.id,output:path,text:f.text})
-   historyAdd(path);result.textContent='Fichier enregistré · '+path
+   historyAdd(path);window.alerts?.send(index+1,'Fichier enregistré · '+name,false,path);result.textContent='Fichier enregistré · '+path
    result.append(button('Afficher dans le dossier',()=>native('reveal',{path})))
   }
- })
+ },true)
 }
 function mountAudio(el,parent){
  studioPlayer.audio(el,parent,()=>result.textContent='Lecture indisponible.')
@@ -524,6 +665,7 @@ form.onsubmit=e=>{
  e.preventDefault()
  if(running||window.addons?.missing(index))return
  if(!files.length&&!link.value.trim()){link.focus();return}
+ if(timeline.pending?.length){result.textContent='Applique les passages sélectionnés avant de lancer le traitement.';return}
  const data=settings(),ai=index===5&&$('#method').selectedIndex
  if(ai&&!addons.hasAI()){addons.ai(root,true);return}
  if(index===4&&output.childElementCount)return
@@ -600,7 +742,7 @@ function transcript(srt,stem){
  const tabs=document.createElement('div'),full=document.createElement('textarea')
  tabs.className='textViews'
  full.className='fullText';full.rows=7;full.setAttribute('aria-label','Texte complet')
- const entire=button('Texte complet',()=>show(true)),timed=button('Horodatage',()=>show(false))
+ const entire=button('Texte complet',e=>show(true,e)),timed=button('Horodatage',e=>show(false,e))
  tabs.append(entire,timed)
  let boundaries=[],previous=''
  function fromCues(){
@@ -631,12 +773,14 @@ function transcript(srt,stem){
   lines.forEach(({field},i)=>{field.value=next.slice(boundaries[i],boundaries[i+1]).trim()})
   previous=next;media.ontimeupdate()
  }
- function show(all){
+ function show(all,event){
+  const changed=full.hidden===all
   full.hidden=!all
   list.hidden=karaoke.hidden=all
   entire.setAttribute('aria-pressed',all)
   timed.setAttribute('aria-pressed',!all)
   if(!all)media.ontimeupdate()
+  if(changed&&event?.detail)window.grabbitPanel?.(all?full:list,all?-7:7)
  }
  list.oninput=()=>{fromCues();media.ontimeupdate()}
  fromCues();show(false)
@@ -654,7 +798,7 @@ function transcript(srt,stem){
  finishPreview()
 }
 render(index);hook();resetHistory()
-return {root,enter,leave,ids,undo,refresh:()=>{source();if(!$(".reuse").hidden)reuse()},busy:()=>!!running,accept:acceptFiles,clipboard:()=>clipboard(),paste:()=>{link.focus();clipboard(true)}}
+return {root,enter,leave,ids,undo,refresh:()=>{source();if(!$(".reuse").hidden)reuse()},busy:()=>!!running,accept:acceptFiles,paste:()=>{link.focus();clipboard()}}
 }
 if(location.hash==='#outils')navigate(0)
 })()

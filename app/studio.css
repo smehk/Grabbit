@@ -36,17 +36,25 @@
 #tools.loaded .sources button{font-size:13px;padding:6px;height:auto;min-height:36px}
 .cutReadout,.cutButtons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
 .cutReadout{justify-content:space-between;color:var(--sub)}
-#film{height:65px;position:relative;margin:12px 12px 15px;touch-action:none;cursor:crosshair;user-select:none;background:#202026}
+#film{height:65px;position:relative;margin:12px 12px 15px;touch-action:none;cursor:pointer;user-select:none;background:#202026}
 #frames{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);overflow:hidden}
 #frames canvas{width:100%;height:100%;min-width:0;object-fit:cover}
-#chosen{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));border-block:3px solid #ffca63;pointer-events:none}
+#chosen{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));background:#dfdfeb21;box-shadow:inset 0 1px #ccc,inset 0 -1px #ccc;pointer-events:none}
 #film{isolation:isolate}
 
 #frames:after{content:'';position:absolute;inset:0;background:linear-gradient(to right,#000b var(--a),transparent var(--a),transparent var(--b),#000b var(--b))}
-#film [role=slider]{position:absolute;top:0;bottom:0;width:18px;background:#ffca63;cursor:ew-resize;display:grid;place-items:center;touch-action:none}
-#film [role=slider]:after{content:'';width:2px;height:20px;border-inline:1px solid #523408}
-#inPoint{left:var(--a);transform:translateX(-75%);border-radius:6px 0 0 6px}
-#outPoint{left:var(--b);transform:translateX(-25%);border-radius:0 6px 6px 0}
+
+
+#inPoint{left:var(--a)}
+#film.multiple :is(#chosen,#inPoint,#outPoint){display:none}
+#film .selection{background:#dfdfeb21;box-shadow:inset 0 1px #ccc,inset 0 -1px #ccc}
+
+#film [data-edge]{pointer-events:auto;position:absolute;top:0;bottom:0;min-height:0!important;height:auto!important;width:12px;min-width:0;padding:0!important;border:0;background:transparent!important;cursor:ew-resize;touch-action:none;z-index:3;transform:translateX(-50%)}
+#film [data-edge]:after{content:'';position:absolute;inset:0 4.5px;background:#c8c8cd;box-shadow:0 0 3px #111;border-radius:2px}
+#film [data-edge]:is(:hover,:focus-visible):after{background:white}
+#film .grip[data-edge="0"]{left:0}
+#film .grip[data-edge="1"]{left:100%}
+#outPoint{left:var(--b)}
 #needle{position:absolute;top:-5px;bottom:-4px;width:2px;background:white;box-shadow:0 0 3px black;pointer-events:none;z-index:1}
 #needle:before{content:'';background:white;position:absolute;left:-4px;width:10px;height:9px;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
 #tools #full{margin-left:auto}
@@ -73,7 +81,7 @@ body.v1 header{height:48px;min-height:48px;margin:0 0 0 var(--rail);background:v
 #tools #current{margin-left:auto;color:var(--sub)}
 #tools #ranges button{font-size:12px;height:30px}
 .band{position:absolute;inset-block:0;pointer-events:none}
-.band.cut{background:repeating-linear-gradient(120deg,#ac2828db 0 5px,#521d1dee 5px 10px)}
+.band.cut{background:repeating-linear-gradient(135deg,#0a0a0ae6 0 5px,#393939da 5px 7px)}
 .band.mute{background:#2857bd99;border-bottom:5px solid #709fff}
 .band.marker{width:3px;background:#65e8ff}
 #tools.loaded #drop{margin:0}

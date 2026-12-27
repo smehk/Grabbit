@@ -1,3 +1,8 @@
+# Contrôles de Grabbit 0.5.0
+
+- Lance les scénarios Playwright avec Edge dans tests/tri.cjs, tests/recovery.cjs et tests/workspace.cjs. Pour ce dernier, fournis les chemins de deux clips de test de résolutions différentes.
+- Le test Rust replace_repaired_clip utilise une copie temporaire de GRABBIT_TEST_CLIP et la corbeille Windows. Utilise un clip de test endommagé et place les outils FFmpeg et FFprobe à côté du binaire de test dans tools.
+
 # Contrôles de Grabbit 0.4.0
 
 - `cargo test --locked --release` vérifie notamment la protection des fichiers existants et le nettoyage sélectif du cache.

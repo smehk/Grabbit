@@ -6,7 +6,7 @@
 
 ## Install or run the portable version
 
-<a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
+<a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-Setup-x64.exe"><img width="285" src="../docs/art/setup-en.svg" alt="Setup"></a> <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-core-x64.zip"><img width="195" src="../docs/art/zip-en.svg" alt="ZIP"></a>
 
 - **Setup** — Choose your language and folder, then select any optional modules and shortcuts. Start menu is checked by default. Stay online while Setup downloads Grabbit and, if needed, WebView2.
 - **Portable** — Right-click the ZIP → **Extract All**. Open the extracted folder and run **Grabbit.exe**. Keep the tools folder and DLL next to it. [Get WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
@@ -17,7 +17,7 @@ Choose a language during setup or when you open the portable edition for the fir
 
 Automatic updates are on by default. Grabbit checks GitHub at startup, downloads the verified release in the background and installs it on exit. The top-right notice reopens the release notes. To stop automatic checks, uncheck **Automatic updates** and use the manual check button instead.
 
-If you have 0.1.0, close it and install 0.4.0 manually once.
+If you have 0.1.0, close it and install 0.5.0 manually once.
 
 ## Install only what you use
 
@@ -106,13 +106,25 @@ Select the spoken language. Edit the full text or timed segments. Click a timest
 
 Choose the stereo filter or install Spleeter for local AI separation. Compare the vocals and backing track with the original. Export one or both tracks. Some sounds may overlap.
 
+<a id="sort"></a>
+
+## Sort a folder
+
+Open **Trier** and choose a folder and media type. With Setup, you can also right-click a folder in File Explorer. Some new controls use French labels.
+
+- **List and gallery** · Hover over a video for 1.3 seconds. Click or drag the progress bar to seek.
+- **Individual view** · Use the arrows to change files. Drag the divider to compare the original and compressed versions.
+- **Queue** · Keep browsing while compression, saves and duplicate checks run in the background. Comparisons last for the session.
+- **Recovery** · If playback fails, Grabbit tries to repair the file locally. Check the start and end before saving. Choose **Créer une copie** to keep both versions or **Remplacer l’original** to send the old version to the Recycle Bin. The format may change.
+- **Settings** · Customize shortcuts and notifications for each tool. Ctrl + H opens history by default.
+
 ## Verify and uninstall
 
-The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.4.0).
+The files are unsigned. Compare the PowerShell result with the matching .sha256 file from the [GitHub release](https://github.com/smehk/Grabbit/releases/tag/v0.5.0).
 
 ```powershell
-Get-FileHash .\Grabbit-0.4.0-Setup-x64.exe -Algorithm SHA256
-Get-FileHash .\Grabbit-0.4.0-core-x64.zip -Algorithm SHA256
+Get-FileHash .\Grabbit-0.5.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Grabbit-0.5.0-core-x64.zip -Algorithm SHA256
 ```
 
 Close Grabbit. For Setup, use **Windows Settings → Apps → Installed apps → Grabbit → Uninstall**. For the ZIP, save any media you need and remove the extracted folder. Preferences may remain in your Windows profile.

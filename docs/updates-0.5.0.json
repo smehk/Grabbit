@@ -1,0 +1,50 @@
+{
+  "en": [
+    "Sort local media, preview clips, check for duplicates and compare compression results.",
+    "After recovery, save a copy or replace the original. Check for missing sections first."
+  ],
+  "fr": [
+    "Trie tes médias, prévisualise les clips et compare la compression. Recherche les doublons à la demande.",
+    "Après récupération, crée une copie ou remplace l’original. Vérifie d’abord les passages manquants."
+  ],
+  "de": [
+    "Medien sortieren, Duplikate suchen und die Komprimierung vergleichen.",
+    "Wiederhergestellte Dateien prüfen und als Kopie speichern oder das Original ersetzen."
+  ],
+  "es": [
+    "Organiza tus archivos, busca duplicados y compara la compresión.",
+    "Revisa el contenido recuperado antes de guardar una copia o reemplazar el original."
+  ],
+  "it": [
+    "Ordina i file, cerca i duplicati e confronta la compressione.",
+    "Controlla il file recuperato prima di salvare una copia o sostituire l’originale."
+  ],
+  "pt": [
+    "Organize arquivos, encontre duplicatas e compare a compressão.",
+    "Verifique a recuperação antes de salvar uma cópia ou substituir o original."
+  ],
+  "ja": [
+    "メディアの整理、重複の検索、圧縮前後の比較ができます。",
+    "復元した内容を確認し、コピーを保存するか元のファイルを置き換えられます。"
+  ],
+  "ko": [
+    "미디어를 정리하고 중복을 찾거나 압축 전후를 비교하세요.",
+    "복구한 내용을 확인한 후 사본을 저장하거나 원본을 교체하세요."
+  ],
+  "ru": [
+    "Сортируйте файлы, находите дубликаты и сравнивайте результат сжатия.",
+    "Проверьте восстановленный файл, затем сохраните копию или замените оригинал."
+  ],
+  "ar": [
+    "رتّب ملفات الوسائط وابحث عن الملفات المكررة وقارن النتائج قبل الضغط وبعده.",
+    "راجع الملف المستعاد قبل حفظ نسخة أو استبدال الملف الأصلي."
+  ],
+  "hi": [
+    "मीडिया व्यवस्थित करें, डुप्लिकेट खोजें और कंप्रेशन से पहले और बाद की तुलना करें।",
+    "रिकवर की गई फ़ाइल जाँचें, फिर कॉपी सेव करें या मूल फ़ाइल बदलें।"
+  ],
+  "zh": [
+    "整理媒体、查找重复文件并对比压缩前后的效果。",
+    "先检查恢复的内容，再保存副本或替换原文件。"
+  ]
+}

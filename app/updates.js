@@ -1,6 +1,6 @@
 (()=>{
  const ui=localeUI
- let config={version:'0.4.0'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
+ let config={version:'0.5.0'},auto=read('autoUpdate',true)!==false,found='',ready=false,busy=false,requested=false
  let epoch=0
  const prefs=document.createElement('div')
  prefs.className='block updatePrefs'
@@ -75,6 +75,7 @@ badge.insertAdjacentHTML('beforeend','<svg class="pixelNotice" aria-hidden="true
    await command('install')
    if(token!==epoch){await command('cancel');return}
    ready=true
+   window.alerts?.send(8,'Mise à jour prête · '+found)
    status('Mise à jour prête. Ferme Grabbit pour l’installer.')
    message('La mise à jour sera installée à la fermeture.')
    install.textContent='Redémarrer'
@@ -82,7 +83,7 @@ badge.insertAdjacentHTML('beforeend','<svg class="pixelNotice" aria-hidden="true
   }catch{
    requested=false
    message('Mise à jour impossible. Vérifie ta connexion.')
-   status('Mise à jour impossible. Vérifie ta connexion.')
+   status('Mise à jour impossible. Vérifie ta connexion.');window.alerts?.send(8,'Mise à jour impossible',true)
   }finally{busy=false;check.disabled=false}
  }
  install.onclick=()=>{requested=true;if(ready)finish();else stage()}
@@ -104,10 +105,11 @@ badge.insertAdjacentHTML('beforeend','<svg class="pixelNotice" aria-hidden="true
 
    status('Mise à jour disponible')
    badge.hidden=false
-   if(manual||(!hasWork()&&!$('dialog[open]')&&read('notified','')!==found)){
+   window.alerts?.send(8,'Mise à jour disponible · '+found)
+   if(manual||(window.alerts?.allows(8,false,'app')&&!hasWork()&&!$('dialog[open]')&&read('notified','')!==found)){
     showUpdate();save('notified',found)
    }
-  }catch{if(token===epoch)status('Vérification impossible. Réessaie plus tard.')}
+  }catch{if(token===epoch){status('Vérification impossible. Réessaie plus tard.');window.alerts?.send(8,'Vérification impossible',true)}}
   finally{busy=false;check.disabled=false}
   if(auto&&found)stage()
  }
@@ -143,7 +145,7 @@ badge.insertAdjacentHTML('beforeend','<svg class="pixelNotice" aria-hidden="true
    welcome.close();welcome.remove()
   }
   summary()
-  if(config.failed){status('Mise à jour impossible. Vérifie ta connexion.');return}
+  if(config.failed){status('Mise à jour impossible. Vérifie ta connexion.');window.alerts?.send(8,'Mise à jour impossible',true);return}
   if(auto)setTimeout(()=>{if(auto)search(false)},1500)
  }
  init().catch(()=>status('Vérification impossible. Réessaie plus tard.'))

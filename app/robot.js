@@ -105,7 +105,7 @@ let nav=v==1?`<nav>${i('mark')}<br>${btn('down','Télécharger','on')}<div style
 let head=`<header><div class="brand">${v==1?'':i('mark')}${v==3?"":nameApp}</div><div class="right"></div>${v==1?'':btn('clock','Historique')+btn('sliders')}<div class="flex chrome dim" style="gap:23px">${i('minus')+i('square')+i('close')}</div></header>`
 let queue=empty?'':`<div class="queue"><div class="flex qhead">${i('list')} File d’attente <small>3</small><small class="right">24,8 Mo/s</small>${btn('pause',v==2?'':'Tout suspendre')}</div><div class="rows"></div></div>`
 let modes='<div class="tabs">'+btn('video','Vidéo','on')+btn('audio','Audio','')+'</div>'
-let field=`<div class="field">${i('link')}<input placeholder="Colle ou dépose tes liens ici" readonly>${v==3?btn('bolt','Télécharger','primary'):btn('paste','Coller','primary')}</div>`
+let field=`<div class="field">${i('link')}<input placeholder="Colle ou dépose tes liens ici" readonly>${v==3?btn('bolt','Télécharger','primary'):'<button class="primary" title="Coller" aria-label="Coller">'+i('paste')+'</button>'}</div>`
 let bar=`<div class="bar">${modes}${quality('Meilleure qualité')}<select><option>MP4</option><option>MKV</option></select>${btn('sliders','','')}${v==1?btn('down','Grab','right'):''}</div>`
 let folder=`<aside>${btn('folder','Vidéos  /  '+nameApp)}<span class="right"></span>${v==2?btn('down','Grab'):''}</aside>`
 let center=`<article>${v==3?'<div class="word">'+bot+'<h1>'+nameApp+'</h1></div>':bot}${field+bar+(v==3?'':folder)}${v==1?queue:''}</article>`

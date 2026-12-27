@@ -43,41 +43,13 @@ fn trace(t: &str) {
 mod engine;
 mod session;
 mod instance;
+mod sort;
+mod direct;
+mod notifications;
 mod updates;
 mod modules;
-use tao::platform::windows::{WindowExtWindows, WindowBuilderExtWindows, IconExtWindows};
+use tao::platform::windows::{WindowBuilderExtWindows, IconExtWindows};
 use tao::window::Icon;
-#[link(name = "comctl32")]
-extern "system" {
-    fn SetWindowSubclass(
-        h: isize,
-        cb: unsafe extern "system" fn(isize, u32, usize, isize, usize, usize) -> isize,
-        id: usize,
-        data: usize,
-    ) -> i32;
-    fn DefSubclassProc(h: isize, msg: u32, w: usize, l: isize) -> isize;
-}
-// Tao reserves invisible resize margins even on fixed borderless windows.
-unsafe extern "system" fn client_frame(
-    h: isize,
-    msg: u32,
-    w: usize,
-    l: isize,
-    _: usize,
-    _: usize,
-) -> isize {
-    if msg == 0x0083 {
-        return 0;
-    }
-    DefSubclassProc(h, msg, w, l)
-}
-#[link(name = "user32")]
-extern "system" {
-    fn GetWindowLongW(h: isize, index: i32) -> i32;
-    fn SetWindowLongW(h: isize, index: i32, value: i32) -> i32;
-    fn SetWindowPos(h: isize, after: isize, x: i32, y: i32, w: i32, height: i32, flags: u32)
-        -> i32;
-}
 type Proxy = EventLoopProxy<String>;
 type Files = Arc<Mutex<Vec<PathBuf>>>;
 type Jobs = Arc<Mutex<HashMap<u64, Arc<AtomicBool>>>>;
@@ -199,8 +171,12 @@ fn serve(r: Request<Vec<u8>>, files: &Files) -> Option<Response<Cow<'static, [u8
 fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
     #[cfg(feature = "smoke")]
     trace(&v.to_string());
-    if matches!(s(&v, "cmd"), "minimize" | "close" | "drag") {
+    if matches!(s(&v, "cmd"), "maximize" | "minimize" | "close" | "drag") {
         let _ = proxy.send_event(s(&v, "cmd").to_string());
+        return;
+    }
+    if v["cmd"]=="resize" {
+        let _=proxy.send_event(format!("resize:{}",s(&v,"edge")));
         return;
     }
     let id = v["id"].as_u64().unwrap_or_default();
@@ -252,6 +228,8 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
                 }
                 Ok(V::Null)
             }
+            "notify" => notifications::notify(&v),
+            "sort" => sort::run(&v,&files,&cancel,|msg|send(json!({"id":id,"event":msg}))),
             "session" => session::run(v.clone(),&files,&cancel,|msg|send(json!({"id":id,"event":msg}))),
             "run" => { let _media=modules::MEDIA.read().unwrap(); engine::execute(&v, &files, &cancel, |msg| {
                 send(json!({"id":id,"event":msg}))
@@ -275,6 +253,7 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
 fn main() {
     #[cfg(feature = "smoke")]
     trace("startup");
+    if !cfg!(feature="smoke"){sort::request()}
     let Some(event) = instance::acquire() else { return };
     let event_loop = EventLoopBuilder::<String>::with_user_event().build();
     instance::listen(event, event_loop.create_proxy());
@@ -293,21 +272,11 @@ fn main() {
         .with_inner_size(size)
         .with_background_color((0, 0, 0, 255))
         .with_decorations(false)
-        .with_resizable(false)
-        .with_maximizable(false)
-        .with_min_inner_size(size)
-        .with_max_inner_size(size)
+        .with_resizable(true)
+        .with_maximizable(true)
+        .with_min_inner_size(tao::dpi::LogicalSize::new(size.width.min(840.),size.height.min(590.)))
         .build(&event_loop)
         .unwrap();
-    // Retirer le cadre non client de Windows, y compris la bordure invisible de redimensionnement.
-    unsafe {
-        let h = win.hwnd();
-        SetWindowSubclass(h, client_frame, 1, 0);
-        SetWindowLongW(h, -16, (GetWindowLongW(h, -16) & !0x00c50000) | i32::MIN);
-        SetWindowLongW(h, -20, GetWindowLongW(h, -20) & !0x00000300);
-        let pixels = size.to_physical::<i32>(win.scale_factor());
-        SetWindowPos(h, 0, 0, 0, pixels.width, pixels.height, 0x36);
-    }
     let files: Files = Default::default();
     let jobs: Jobs = Default::default();
     let (f, g, h, j, proxy, dropper) = (
@@ -326,7 +295,7 @@ fn main() {
     let builder = WebViewBuilder::new_with_web_context(&mut context);
     #[cfg(feature = "smoke")]
     let builder = builder
-        .with_initialization_script(if option_env!("GRABBIT_STUDIO_TEST").is_some() {
+        .with_initialization_script(if option_env!("GRABBIT_SORT_TEST").is_some(){include_str!("sort-test.js")}else if option_env!("GRABBIT_STUDIO_TEST").is_some() {
             include_str!("studio-test.js")
         } else { include_str!("smoke.js") })
         .with_on_page_load_handler(|_, u| trace(&u));
@@ -340,6 +309,8 @@ fn main() {
  })
  .with_new_window_req_handler(|_,_|wry::NewWindowResponse::Deny)
  .with_drag_drop_handler(move|ev|{if let wry::DragDropEvent::Drop{paths,..}=ev{
+ if let [p]=paths.as_slice(){if engine::local(p).is_ok()&&p.is_dir(){
+ let dir=json!(p);let _=dropper.send_event(format!("window.sorter?.open({dir})"));return true}}
  let info=register(&h,paths);let _=dropper.send_event(format!("window.nativeDrop({info})"));return true}false})
  .with_ipc_handler(move|r|{
      if r.body().len() <= 1024*1024 {
@@ -352,7 +323,20 @@ fn main() {
         match ev {
             Event::UserEvent(ref js) if js == "restore" => {
                 win.set_minimized(false);
+                let _ = web.evaluate_script("window.sorter?.pending()");
                 win.set_focus();
+            }
+            Event::UserEvent(ref js) if js=="maximize"=>win.set_maximized(!win.is_maximized()),
+            Event::WindowEvent{event:WindowEvent::Resized(_),..}=>{
+                let _=web.evaluate_script(&format!("window.windowState?.({})",win.is_maximized()));
+            }
+            Event::UserEvent(ref js) if js.starts_with("resize:")=>{
+                use tao::window::ResizeDirection::*;
+                let edge=match &js[7..]{
+                    "nw"=>NorthWest,"n"=>North,"ne"=>NorthEast,"w"=>West,
+                    "e"=>East,"sw"=>SouthWest,"s"=>South,"se"=>SouthEast,_=>return
+                };
+                if !win.is_maximized(){let _=win.drag_resize_window(edge);}
             }
             Event::UserEvent(ref js) if js == "drag" => {
                 let _ = win.drag_window();

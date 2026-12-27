@@ -1,7 +1,9 @@
 // Localize presentation only. Values used by encoders and saved settings remain stable.
 (()=>{
  const names={fr:'Français',en:'English',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português (Brasil)',zh:'简体中文',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',ru:'Русский'}
- const rows=`Modifier|Edit|Editar|Bearbeiten|Modifica|Editar|编辑|編集|편집|تعديل|संपादित करें|Изменить
+ const rows=`Transitions entre les onglets|Tab transitions|Transiciones entre pestañas|Tab-Übergänge|Transizioni tra schede|Transições entre abas|标签页切换动画|タブ切り替えアニメーション|탭 전환 효과|انتقالات علامات التبويب|टैब ट्रांज़िशन|Переходы между вкладками
+Animations du robot et de l’interface|Robot and interface animations|Animaciones del robot y de la interfaz|Roboter- und Oberflächenanimationen|Animazioni del robot e dell’interfaccia|Animações do robô e da interface|机器人和界面动画|ロボットと画面のアニメーション|로봇 및 인터페이스 애니메이션|حركات الروبوت والواجهة|रोबोट और इंटरफ़ेस के ऐनिमेशन|Анимации робота и интерфейса
+Modifier|Edit|Editar|Bearbeiten|Modifica|Editar|编辑|編集|편집|تعديل|संपादित करें|Изменить
 Texte complet|Full text|Texto completo|Volltext|Testo completo|Texto completo|全文|全文|전체 텍스트|النص الكامل|पूरा पाठ|Весь текст
 Horodatage|Timestamps|Marcas de tiempo|Zeitmarken|Tempi|Marcações de tempo|时间戳|タイムスタンプ|타임스탬프|الطوابع الزمنية|समय चिह्न|По времени
 Lire|Play|Reproducir|Abspielen|Riproduci|Reproduzir|播放|再生|재생|تشغيل|चलाएँ|Воспроизвести

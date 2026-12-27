@@ -5,8 +5,8 @@
 <p align="center"><strong>Télécharge plusieurs vidéos à la fois. Modifie tes fichiers sur ton PC.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.4.0/Grabbit-0.4.0-core-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-Setup-x64.exe"><img src="docs/art/setup-fr.svg" width="306" alt="Installer sur Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-core-x64.zip"><img src="docs/art/zip-fr.svg" width="209" alt="ZIP portable"></a>
   <a href="guide/fr/README.md"><img src="docs/art/guide-fr.svg" width="187" alt="Guide"></a>
 </p>
 
@@ -14,7 +14,9 @@
 
 <p align="center">Colle tes liens → Choisis la qualité et le dossier → Clique sur <b>Grab</b></p>
 
-## Six outils sur ton PC
+**[Trier un dossier](guide/fr/README.md#trier)** · Prévisualise tes clips, repère les doublons et compare la compression.
+
+## Outils multimédias
 
 <table>
 <tr>
@@ -78,4 +80,4 @@ Depuis la 0.1.0, installe la nouvelle version manuellement. Depuis la 0.2.0, la 
 
 </details>
 
-[Version et empreintes](https://github.com/smehk/Grabbit/releases/tag/v0.4.0) · [Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)
+[Version et empreintes](https://github.com/smehk/Grabbit/releases/tag/v0.5.0) · [Sécurité](SECURITY.md) · [Compilation](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Licences tierces](docs/NOTICE.txt)

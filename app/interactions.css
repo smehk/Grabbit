@@ -1,0 +1,95 @@
+/* Short UI cues, no playback or layout animation. */
+@keyframes appearUI{
+ from{opacity:.55;translate:0 3px}
+ to{opacity:1;translate:0 0}
+}
+@keyframes lightTap{
+ 0%,100%{scale:1}
+ 47%{scale:1.12}
+}
+@keyframes raiseArrow{
+ 0%,100%{translate:0 0}
+ 45%,60%{translate:0 -4px}
+ 80%{translate:0 1px}
+}
+@keyframes statusPing{
+ 0%{scale:.6}
+ 50%{scale:1.6}
+ 100%{scale:1}
+}
+.motion-on nav>button{transition:color 110ms,background-color 110ms}
+.motion-on :is(.field button,.bar .right,.prepare,#drop b,.paste){transition:scale 90ms ease-out,background-color 120ms}
+.motion-on :is(.field button,.bar .right,.paste,.prepare):enabled:active,
+.motion-on #drop:enabled:active b{scale:.97}
+.motion-on #drop:is(:hover,:focus-visible) .liftFile{animation:raiseArrow .37s steps(4)}
+#tools:not(.loaded) .overFile #drop{box-shadow:inset 0 0 0 1px var(--active)}
+.motion-on #tools .overFile #drop .liftFile{translate:0 -3px}
+.motion-on dialog[open]:is(#settings,#recentFiles,#folders,#individual){animation:appearUI .15s ease-out}
+.motion-on .categories button:is(:hover,:focus-visible) svg{animation:lightTap .23s steps(4)}
+.motion-on :is(.toolLink[data-activity="ok"],.sortLink[data-activity="done"])::after{animation:statusPing .32s steps(4)}
+html:not(.motion-on) .toolLink[data-activity="busy"]::after{animation:none}
+
+/* The header and navigation stay interactive. Only the workspace is captured. */
+:root[data-slide]{
+ view-transition-name:none;
+ --travel:100%;
+ --slide-time:300ms;
+ --slide-ease:cubic-bezier(.32,0,.18,1);
+}
+:root[data-slide=down]{--travel:-100%}
+:root[data-slide] body.v1:not(.using-tool)>main{margin-left:var(--rail)}
+:root[data-slide] body.v1>main>section{margin-left:0}
+:root[data-slide] body:not(.using-tool)>main,
+:root[data-slide] body.using-tool>#tools{view-transition-name:workspace}
+:root[data-slide]::view-transition{pointer-events:none}
+:root[data-slide]::view-transition-group(workspace){
+ animation:none;
+ height:calc(100dvh - 48px);
+ overflow:clip;
+ pointer-events:auto;
+}
+:root[data-slide]::view-transition-image-pair(workspace){isolation:auto}
+:root[data-slide]::view-transition-old(workspace),
+:root[data-slide]::view-transition-new(workspace){
+ width:100%;height:100%;object-fit:none;object-position:top left;
+ mix-blend-mode:normal;
+ animation:var(--slide-time) var(--slide-ease) both,tabBlur var(--slide-time) linear both;
+}
+:root[data-slide]::view-transition-old(workspace){
+ object-position:0 var(--old-y,0px);
+ animation-name:tabExit,tabBlur;
+}
+:root[data-slide]::view-transition-new(workspace){animation-name:tabEnter,tabBlur}
+@keyframes tabExit{from{transform:translateY(0)}to{transform:translateY(var(--travel))}}
+@keyframes tabEnter{from{transform:translateY(calc(-1 * var(--travel)))}to{transform:translateY(0)}}
+@keyframes tabBlur{
+ 0%,80%,100%{filter:blur(0)}
+ 35%{filter:blur(.9px)}
+}
+
+/* Use the same timing for switches in Preferences and Sort. */
+.motion-on #pane input[type=checkbox]{transition:background-color .13s}
+.motion-on #pane input[type=checkbox]::before{transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.motion-on #pane .line{transition:opacity .14s}
+.motion-on #settings .choices span{transition:background-color .13s,color .13s}
+.motion-on #settings .actions button:enabled:active{transform:scale(.97)}
+.motion-on #settings .actions button{transition:transform 90ms}
+
+/* Keep the progress track fixed while several files report at once. */
+.transfer .track div{transform-origin:left;transition:none}
+.motion-on .transfer[data-state=run] .track div{transition:transform .24s linear}
+.motion-on .queue #feedback:not([hidden]){transition:opacity .15s,transform .15s cubic-bezier(.23,1,.32,1)}
+@starting-style{
+ .motion-on .queue #feedback:not([hidden]){opacity:.55;transform:translateY(-4px)}
+}
+@media (hover:hover) and (pointer:fine){
+ .motion-on :is(.selectors aside,.recentRow button:first-child) svg:last-of-type{
+  transform-origin:50% 80%;transition:transform .14s cubic-bezier(.23,1,.32,1)
+ }
+ .motion-on :is(.selectors aside,.recentRow button:first-child):hover svg:last-of-type{
+  transform:translateY(-2px) rotate(-8deg)
+ }
+ .motion-on .queue .extra button svg{transition:transform .14s cubic-bezier(.23,1,.32,1)}
+ .motion-on .queue .extra button:first-child:enabled:hover svg{transform:translateY(-2px)}
+ .motion-on .queue .extra button:last-child:enabled:hover svg{transform:translateY(2px)}
+}
