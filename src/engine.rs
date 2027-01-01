@@ -1,5 +1,5 @@
 use super::*;
-fn num(v: &V, k: &str, d: f64) -> f64 {
+pub(super) fn num(v: &V, k: &str, d: f64) -> f64 {
     v[k].as_f64().unwrap_or(d)
 }
 #[link(name = "kernel32")]
@@ -50,6 +50,51 @@ pub(super) fn source_url(link: &str) -> Result<url::Url> {
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "local FFmpeg integration, needs GRABBIT_TEST_TOOLS and GRABBIT_PERF_DIR"]
+    fn optimized_exports(){
+        let dir=PathBuf::from(std::env::var_os("GRABBIT_PERF_DIR").unwrap());
+        let src=dir.join("clip.mp4");
+        let header=fast_media::inspect(&src).unwrap();
+        assert_eq!(header["streams"][0]["width"],1920);
+        assert_eq!(header["streams"][1]["codec_type"],"audio");
+        let cancel=AtomicBool::new(false);
+        for (name,opts) in [
+            ("cut",json!({"smart":true,"trim":true,"start":1,"end":3})),
+            ("precise",json!({"smart":true,"trim":true,"start":1.25,"end":2.75})),
+            ("mute",json!({"smart":true,"trim":true,"edits":[{"type":"mute","a":1,"b":2}]})),
+            ("classic",json!({"smart":false,"trim":true,"start":1,"end":3})),
+            ("multi",json!({"smart":true,"trim":true,"edits":[{"type":"cut","a":1,"b":2},{"type":"cut","a":2.5,"b":3}]})),
+            ("gpu",json!({"smart":true,"size":3,"reduce":true})),
+            ("hevc",json!({"smart":true,"size":3,"compressCodec":"HEVC"})),
+            ("av1",json!({"smart":true,"size":3,"compressCodec":"AV1","preset":"Rapidité"})),
+            ("cpu",json!({"smart":true,"size":3,"compressCodec":"HEVC","encoder":"CPU","preset":"Rapidité"})),
+        ]{
+            let out=dir.join(format!("{name}.mp4"));
+            assert!(!out.exists());
+            let start=std::time::Instant::now();
+            let copied=std::cell::Cell::new(false);
+            let files=Files::default();
+            let mut request=opts.clone();
+            request["source"]=register(&files,vec![src.clone()])[0]["id"].clone();
+            request["output"]=json!(out);
+            request["id"]=json!(77);
+            execute(&request,&files,&cancel,|m|{
+                if let Some(engine)=m["encoder"].as_str(){
+                    println!("{name} {engine}");
+                    copied.set(engine=="Copie vidéo");
+                }
+            }).unwrap();
+            if opts["size"]==3{assert!(fs::metadata(&out).unwrap().len()<=3_000_000);}
+            let m=fast_media::inspect(&out).unwrap();
+            println!("{name} {:?} {}",start.elapsed(),m);
+            assert_eq!(copied.get(),matches!(name,"cut"|"mute"));
+            assert_eq!(m["streams"][0]["width"],if name=="gpu"{1280}else{1920});
+            assert_eq!(m["streams"][0]["codec_name"],match name{"cpu"|"hevc"=>"hevc","av1"=>"av1",_=>"h264"});
+            let expected=match name{"cut"|"classic"=>2.,"precise"=>1.5,"multi"=>2.5,_=>4.};
+            assert!((s(&m["format"],"duration").parse::<f64>().unwrap()-expected).abs()<0.06);
+        }
+    }
+    #[test]
     fn addresses() {
         assert!(source_url("https://example.org/video?a=1").is_ok());
         for s in ["file:///C:/abc", "https://user:pw@example.org/", "http://localhost/",
@@ -66,7 +111,10 @@ mod tests {
     }
 }
 
-pub(super) fn run(mut c: Command, cancel: &AtomicBool, mut notify: impl FnMut(String)) -> Result<()> {
+pub(super) fn run(c: Command, cancel: &AtomicBool, notify: impl FnMut(String)) -> Result<()> {
+    run_streams(c, cancel, false, notify)
+}
+pub(super) fn run_streams(mut c: Command, cancel: &AtomicBool, percentages: bool, mut notify: impl FnMut(String)) -> Result<()> {
     if cancel.load(Ordering::SeqCst) {
         return Err("Annulé".into());
     }
@@ -77,9 +125,14 @@ pub(super) fn run(mut c: Command, cancel: &AtomicBool, mut notify: impl FnMut(St
         .map_err(err)?;
     let stdout = child.stdout.take().unwrap();
     let stderr = child.stderr.take().unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let progress = percentages.then(|| tx.clone());
     let reader = thread::spawn(move || {
         let mut tail = String::new();
         for line in BufReader::new(stderr).lines().map_while(|x| x.ok()) {
+            if let Some(sender) = &progress {
+                if line.ends_with('%') { let _ = sender.send(line.clone()); }
+            }
             if !line.is_empty() {
                 if tail.len() > 1600 {
                     tail.clear()
@@ -90,7 +143,6 @@ pub(super) fn run(mut c: Command, cancel: &AtomicBool, mut notify: impl FnMut(St
         }
         tail
     });
-    let (tx, rx) = std::sync::mpsc::channel();
     thread::spawn(move || {
         for line in BufReader::new(stdout).lines().map_while(|x| x.ok()) {
             if tx.send(line).is_err() {
@@ -444,20 +496,36 @@ pub fn execute(v: &V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> R
 fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V)) -> Result<()> {
     let compression=num(v,"size",0.)>0. && out.extension().is_some_and(|e|e=="mp4");
     let mode=s(v,"encoder");
-    if compression && mode!="CPU" {
+    let codec=if compression {s(v,"compressCodec")} else {""};
+    let codec=match codec {"HEVC"=>"hevc","AV1"=>"av1",_=>"h264"};
+    // Remember only a definitive capability error for the current process.
+    // Corrupt inputs and busy devices must never disable hardware encoding.
+    static NO_AV1_NVENC: AtomicBool=AtomicBool::new(false);
+    let no_device=codec=="av1" && NO_AV1_NVENC.load(Ordering::Relaxed);
+    if no_device && mode=="NVIDIA NVENC" {
+        return Err("AV1 indisponible sur cette carte. Choisis Auto ou CPU.".into());
+    }
+    if compression && mode!="CPU" && !no_device {
         let simple=v["crop"].is_null() && s(v,"ratio").is_empty()
             && v["edits"].as_array().is_none_or(Vec::is_empty)
             && num(v,"start",0.)==0. && v["end"].is_null();
         // A filter graph needs host frames. Plain clips can stay on the GPU.
         for gpu_decode in [true,false] {
-            if gpu_decode && !simple {continue}
+            if gpu_decode && (!simple || (v["reduce"]==true && v["smart"]!=true)) {continue}
             if cancel.load(Ordering::Relaxed){return Err("Annulé".into())}
-            emit(json!({"encoder":"NVENC","progress":0.0}));
-            match encode_mode(src,out,v,cancel,emit,true,gpu_decode) {
+            emit(json!({"encoder":format!("NVENC · {}",codec.to_uppercase()),"progress":0.0}));
+            match encode_mode(src,out,v,cancel,emit,true,gpu_decode,codec) {
                 Ok(())=>return Ok(()),
                 Err(e)=>{
                     if out.exists(){fs::remove_file(out).map_err(err)?}
                     if cancel.load(Ordering::Relaxed){return Err("Annulé".into())}
+                    if codec=="av1" && e.contains("[av1_nvenc") && e.contains("No capable devices found"){
+                        NO_AV1_NVENC.store(true,Ordering::Relaxed);
+                        if mode=="NVIDIA NVENC" {
+                            return Err("AV1 indisponible sur cette carte. Choisis Auto ou CPU.".into());
+                        }
+                        break;
+                    }
                     if !gpu_decode && mode=="NVIDIA NVENC" {
                         return Err(format!("Échec NVENC. Essaie Auto ou CPU. {e}"));
                     }
@@ -465,10 +533,10 @@ fn encode(src: &Path, out: &Path, v: &V, cancel: &AtomicBool, emit: &impl Fn(V))
             }
         }
     }
-    if compression{emit(json!({"encoder":"CPU","progress":0.0}));}
-    encode_mode(src,out,v,cancel,emit,false,false)
+    if compression{emit(json!({"encoder":format!("CPU · {}",codec.to_uppercase()),"progress":0.0}));}
+    encode_mode(src,out,v,cancel,emit,false,false,codec)
 }
-fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nvenc:bool,gpu_decode:bool)->Result<()>{
+fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nvenc:bool,gpu_decode:bool,codec:&str)->Result<()>{
     let ext = out.extension().unwrap().to_str().unwrap();
     if matches!(ext, "txt" | "srt") {
         let model = tools().join("ggml-base.bin");
@@ -504,6 +572,13 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
     {
         return Err("Extension non prise en charge".into());
     }
+    let quick = if v["smart"]==true && !audio && !anim && !image && (v["trim"]==true || num(v,"size",0.)>0.) {
+        fast_media::inspect(src)
+    } else {None};
+    let probe: V = if let Some(header)=quick {header} else {
+    if !tools().join("ffprobe.exe").is_file(){
+        return Err("Ce média nécessite FFprobe. Installe-le dans Réglages → Modules.".into());
+    }
     let info = exe("ffprobe")
         .args([
             "-v",
@@ -518,7 +593,8 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
         .arg(src)
         .output()
         .map_err(err)?;
-    let probe: V = serde_json::from_slice(&info.stdout).map_err(err)?;
+    serde_json::from_slice(&info.stdout).map_err(err)?
+    };
     let streams = probe["streams"].as_array().ok_or("Média illisible")?;
     let sound = streams.iter().any(|x| x["codec_type"] == "audio")
         && !anim
@@ -566,6 +642,18 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
         return Err("Il ne reste aucun passage".into());
     }
     let total = spans.iter().map(|(a, b)| b - a).sum::<f64>();
+    if v["smart"]==true && v["trim"]==true && out.extension().is_some_and(|e|e=="mp4") {
+      let attempt=out.with_extension("copy.mp4");
+      if !attempt.exists() {
+        if fast_media::copy_clip(src,&attempt,v,&spans,duration,cancel) {
+          fs::rename(&attempt,out).map_err(err)?;
+        emit(json!({"encoder":"Copie vidéo","progress":1.0}));
+          return Ok(());
+        }
+        let _=fs::remove_file(attempt);
+      }
+    }
+    if cancel.load(Ordering::Relaxed){return Err("Annulé".into());}
     let mut video_in = "0:v:0".to_string();
     let mut audio_in = "0:a:0".to_string();
     if duration > 0. && (start > 0. || end < duration || !edits.is_empty()) {
@@ -690,6 +778,9 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
     if !graph.is_empty() {
         c.arg("-filter_complex").arg(graph.join(";"));
     }
+    if gpu_decode && v["reduce"]==true {
+        c.args(["-vf","scale_cuda=w='min(1280,iw)':h=-2:interp_algo=lanczos"]);
+    }
     if moving {
         c.args(["-map", if gpu_decode {"0:v:0"}else{"[vo]"}]);
     }
@@ -716,12 +807,15 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
                     "Rapidité"=>("p3","8"),
                     _=>("p5","20"),
                 };
-                c.args(["-c:v","h264_nvenc","-preset",preset,"-tune","hq","-rc","vbr",
-                    "-multipass","qres","-rc-lookahead",lookahead,"-bf","3","-b_ref_mode","middle"]);
+                c.args(["-c:v",&format!("{codec}_nvenc"),"-preset",preset,"-tune","hq","-rc","vbr",
+                    "-multipass","qres","-rc-lookahead",lookahead]);
+                if codec!="av1"{c.args(["-bf","3","-b_ref_mode","middle"]);}
+            } else if codec=="av1" {
+                c.args(["-c:v","libsvtav1","-preset",match s(v,"preset"){"Rapidité"=>"10","Qualité"=>"6",_=>"8"}]);
             } else {
             c.args([
                 "-c:v",
-                "libx264",
+                if codec=="hevc" {"libx265"} else {"libx264"},
                 "-preset",
                 match s(v, "preset") {
                     "Rapidité" => "veryfast",
@@ -730,6 +824,7 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
                 },
             ]);
             }
+            if codec=="hevc"{c.args(["-tag:v","hvc1"]);}
             if sound {
                 c.args(["-c:a", "aac", "-b:a", "160k"]);
             }
@@ -743,7 +838,7 @@ fn encode_mode(src:&Path,out:&Path,v:&V,cancel:&AtomicBool,emit:&impl Fn(V),nven
                 c.args(["-b:v",&format!("{rate}k")]);
                 if nvenc {
                     c.args(["-maxrate",&format!("{}k",2*rate),"-bufsize",&format!("{}k",2*rate)]);
-                } else if s(v,"preset")=="Qualité" && out.starts_with(session::base()) {
+                } else if codec=="h264" && s(v,"preset")=="Qualité" && out.starts_with(session::base()) {
                     let log=out.with_extension("pass");
                     let mut pass=exe("ffmpeg");
                     pass.args(c.get_args()).args(["-pass","1","-passlogfile"]).arg(&log).args(["-f","null","-"]);

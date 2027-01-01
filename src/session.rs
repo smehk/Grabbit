@@ -1,6 +1,8 @@
 use super::*;
 #[path = "recovery.rs"]
 mod recovery;
+#[path = "upscale.rs"]
+mod upscale;
 use std::sync::{OnceLock, RwLock};
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
 pub(super) static ACCESS: RwLock<()> = RwLock::new(());
@@ -172,6 +174,9 @@ fn split(dir: &Path, src: &Path, cancel: &AtomicBool) -> Result<Vec<PathBuf>> {
     Ok(outputs)
 }
 pub fn run(mut v: V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Result<V> {
+    if matches!(s(&v,"action"),"upFolder"|"upModels"|"upImport"|"upRemove"|"upParent"|"upRecommend") {
+        return upscale::manage(&v,files)
+    }
     if v["action"] == "cache" {
         return cache(&v, files);
     }
@@ -224,7 +229,11 @@ pub fn run(mut v: V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Re
                 let out = dir.join(format!("preview.{ext}"));
                 v["url"] = V::Null;
                 v["output"] = json!(out);
-                engine::execute(&v, files, cancel, emit)?;
+                if v["upscale"].is_object() {
+                    upscale::render(&v, &path(files, &v["source"])?, &out, cancel, &emit)?;
+                } else {
+                    engine::execute(&v, files, cancel, emit)?;
+                }
                 if ext == "srt" {
                     return fs::read_to_string(out).map(|s| json!(s)).map_err(err);
                 }

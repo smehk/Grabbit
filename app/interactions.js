@@ -73,6 +73,9 @@
  }
  rig(nav?.querySelector('button:first-of-type'),'download',down,land)
  rig(document.querySelector('.bar button.right'),'grab',down,land)
+ rig(tool('upscale'),'upscale',['M3 11h10v10H3z','M8 5V3h13v13h-2M13 11l8-8'],(box,corner)=>{
+  slide(box,-1,1,310);slide(corner,1.7,-1.7,350)
+ })
  rig(tool('convert'),'convert',['M3 7h17l-4-4m4 4-4 4','M21 17H4l4-4m-4 4 4 4'],(top,bottom)=>{
   slide(top,2.8,0,340);slide(bottom,-2.8,0,340,45)
  })

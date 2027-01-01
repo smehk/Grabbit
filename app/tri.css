@@ -348,3 +348,5 @@ main.single{height:calc(100dvh - 56px);display:grid;grid-template-rows:42px 36px
 .miniAudio svg{width:13px;height:13px}
 .entry .thumb .miniAudio input{display:none;position:static;inset:auto;width:min(50px,100%);height:12px;padding:0;margin:0 4px;accent-color:white}
 .miniAudio:is(:hover,:focus-within) input[type=range]{display:block}
+
+dialog:modal::backdrop{cursor:var(--frame-cursor,default);mask-image:linear-gradient(#0003 48px,#000 48px)}
