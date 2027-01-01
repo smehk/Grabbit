@@ -4826,3 +4826,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Example photos (app/example-*.jpg): Unsplash, used under the Unsplash License.
+https://unsplash.com/license
+Upscaling uses a separate installation of Upscayl (AGPL-3.0), not distributed with Grabbit.
