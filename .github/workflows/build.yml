@@ -1,0 +1,81 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust GNU toolchain (windres comes with the runner's MinGW)
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.101.0-x86_64-pc-windows-gnu --profile minimal --component clippy
+          rustup default 1.101.0-x86_64-pc-windows-gnu
+
+      - name: Tests
+        shell: pwsh
+        run: |
+          cargo test --locked --no-run
+          if ($LASTEXITCODE) { exit 1 }
+          # The test executable needs the WebView2 loader. Its folder depends on the Cargo version.
+          $dll = Get-ChildItem target/debug -Recurse -Filter WebView2Loader.dll |
+            Where-Object FullName -match 'x64' | Select-Object -First 1
+          if (-not $dll) { throw 'WebView2Loader.dll not found' }
+          $env:PATH = "$($dll.DirectoryName);$env:PATH"
+          cargo test --locked
+
+      - name: Clippy (warnings reported, not blocking yet)
+        run: cargo clippy --locked --all-targets
+
+      - name: Release build (unsigned, without engines)
+        run: cargo build --locked --release
+
+  interface:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install Playwright (uses the Edge already on the runner)
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.66.1
+
+      - name: Interface tests
+        env:
+          GRABBIT_TEST_CLIP: ${{ github.workspace }}/tests/fixtures/clip.webm
+        shell: pwsh
+        run: |
+          $failed = @()
+          # panels and peek check animations, which need a GPU. Run them on a real PC.
+          foreach ($test in Get-ChildItem tests/*.cjs | Where-Object BaseName -notin 'panels', 'peek') {
+            Write-Host "== $($test.Name)"
+            node $test.FullName
+            if ($LASTEXITCODE) { $failed += $test.Name }
+          }
+          if ($failed) { throw "Failed: $($failed -join ', ')" }
+
+      - name: Animation tests (reported, not blocking)
+        continue-on-error: true
+        env:
+          GRABBIT_TEST_CLIP: ${{ github.workspace }}/tests/fixtures/clip.webm
+        shell: pwsh
+        run: |
+          node tests/panels.cjs
+          node tests/peek.cjs

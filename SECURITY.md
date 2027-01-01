@@ -6,6 +6,8 @@ Utilise le signalement privé de GitHub dans l’onglet Security du dépôt lors
 
 ## Contrôles de la version 0.4.0
 
+Cette section décrit la 0.4.0. Les contrôles propres à la 0.5.0 sont dans [docs/TESTS.md](docs/TESTS.md).
+
 - Le module facultatif Spleeter récupère deux archives GitHub. Grabbit vérifie leurs empreintes SHA-256 avant extraction. La séparation audio se fait sur le PC.
 
 - L’interface intégrée charge les scripts du projet. Les nouvelles fenêtres et les connexions directes du contenu web sont bloquées. L’application communique avec son moteur Rust par messages locaux.
