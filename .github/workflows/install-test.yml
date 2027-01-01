@@ -32,6 +32,6 @@ jobs:
           New-Item $key -Force | Out-Null
           Set-ItemProperty $key LowRiskFileTypes '.exe'
           winget settings --enable LocalManifestFiles
-          winget install --manifest docs/winget/0.6.0 --silent --disable-interactivity
+          winget install --manifest docs/winget/0.7.0 --silent --disable-interactivity
           if ($LASTEXITCODE) { throw "winget install exited $LASTEXITCODE" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Grabbit\Grabbit\Grabbit.exe")) { throw 'Grabbit.exe missing' }
