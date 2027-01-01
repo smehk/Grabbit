@@ -1,4 +1,4 @@
-﻿#define Version "0.5.0"
+﻿#define Version "0.6.0"
 #define Package "Grabbit-" + Version + "-core-x64.zip"
 #define Digest "1ab12312d3e164607bafe22de2caf57960561229598c69f952780a51107331d0"
 #define Runtime "..\.build\installer\MicrosoftEdgeWebview2Setup.exe"
