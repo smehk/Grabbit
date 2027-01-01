@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs')
 ;(async()=>{
- const browser=await chromium.launch({args:['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'],channel:'msedge',headless:true})
+ const browser=await chromium.launch({channel:'msedge',headless:true})
  try{
  const p=await browser.newPage({viewport:{width:1220,height:820},reducedMotion:'no-preference'})
  p.on('pageerror',e=>console.error(e.message))

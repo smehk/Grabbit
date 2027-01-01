@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch({args:['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'],channel:'msedge',headless:true})
+ const b=await chromium.launch({channel:'msedge',headless:true})
  try{
  const p=await b.newPage({reducedMotion:'no-preference'})
  await p.route(/^https?:/,r=>r.abort())

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
 ;(async()=>{
  fs.mkdirSync('captures',{recursive:true})
- const browser=await chromium.launch({args:['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'],channel:'msedge',headless:true})
+ const browser=await chromium.launch({channel:'msedge',headless:true})
  try{
  const page=await browser.newPage({viewport:{width:1220,height:820}})
  const errors=[]
