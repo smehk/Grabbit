@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: smehk.Grabbit
+PackageVersion: 0.5.0
+InstallerType: inno
+Scope: user
+ProductCode: Grabbit.smehk_is1
+ReleaseDate: 2026-12-27
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-Setup-x64.exe
+  InstallerSha256: 1DE06F85BAF5C9CD461F04A0832EB30F9E3B8B700283DFA3620D42D2066E7F72
+ManifestType: installer
+ManifestVersion: 1.10.0
