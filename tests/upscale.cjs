@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('assert/strict')
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
- const page=await browser.newPage({viewport:{width:1160,height:750}})
+ const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1160,height:750}})
  try{
  page.setDefaultTimeout(4200)
  const errors=[]
