@@ -29,9 +29,11 @@ jobs:
         run: |
           cargo test --locked --no-run
           if ($LASTEXITCODE) { exit 1 }
-          # The test executable needs the WebView2 loader next to it.
-          $dll = Get-ChildItem target/debug/build/webview2-com-sys-*/out/x64/WebView2Loader.dll | Select-Object -First 1
-          Copy-Item $dll.FullName target/debug/deps
+          # The test executable needs the WebView2 loader. Its folder depends on the Cargo version.
+          $dll = Get-ChildItem target/debug -Recurse -Filter WebView2Loader.dll |
+            Where-Object FullName -match 'x64' | Select-Object -First 1
+          if (-not $dll) { throw 'WebView2Loader.dll not found' }
+          $env:PATH = "$($dll.DirectoryName);$env:PATH"
           cargo test --locked
 
       - name: Clippy (warnings reported, not blocking yet)
