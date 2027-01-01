@@ -5,8 +5,8 @@
 <p align="center"><strong>Download videos in batches. Edit files on your PC.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
-  <a href="https://github.com/smehk/Grabbit/releases/download/v0.5.0/Grabbit-0.5.0-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.6.0/Grabbit-0.6.0-Setup-x64.exe"><img src="docs/art/setup-en.svg" width="306" alt="Install for Windows"></a>
+  <a href="https://github.com/smehk/Grabbit/releases/download/v0.6.0/Grabbit-0.6.0-core-x64.zip"><img src="docs/art/zip-en.svg" width="209" alt="Portable ZIP"></a>
   <a href="guide/README.md"><img src="docs/art/guide-en.svg" width="187" alt="User guide"></a>
 </p>
 
@@ -80,6 +80,6 @@ On 0.1.0, install the new version manually. On 0.2.0, automatic updates go throu
 
 </details>
 
-[Release and checksums](https://github.com/smehk/Grabbit/releases/tag/v0.5.0) · [Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
+[Release and checksums](https://github.com/smehk/Grabbit/releases/tag/v0.6.0) · [Security](SECURITY.md) · [Build](docs/PUBLICATION.md) · [Tests](docs/TESTS.md) · [GPLv3](LICENSE) · [Third-party notices](docs/NOTICE.txt)
 
 <sub>Inspired by <a href="https://cobalt.tools/">Cobalt</a> and <a href="https://yoink.tools/">Yoink</a>.</sub>
