@@ -87,22 +87,104 @@ window.windowState=max=>{
 }
 windowBar.ondblclick=e=>{if(!e.target.closest('button,input,select'))windowAction('maximize')}
 windowBar.onmousedown=e=>{
- if(e.button||e.target.closest('button,input,select'))return
+ if(!e.button&&!e.target.closest('button,input,select'))beginWindowDrag(e)
+}
+function beginWindowDrag(e){
  e.preventDefault()
  const drag=m=>{if(m.buttons!==1)return clear();if(Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)>3){clear();windowAction('drag')}}
  const clear=()=>{window.removeEventListener('mousemove',drag);window.removeEventListener('mouseup',clear)}
  window.addEventListener('mousemove',drag);window.addEventListener('mouseup',clear)
 }
+function beginWindowResize(e,edge){
+ e.preventDefault()
+ window.ipc.postMessage(JSON.stringify({cmd:'resize',edge}))
+}
+const sizeEdges=[]
 for(const edge of ['n','s','e','w','ne','nw','se','sw']){
  const border=document.createElement('div')
  border.className='sizeEdge'
  const horizontal=edge==='n'||edge==='s',vertical=edge==='e'||edge==='w'
  border.style.cssText='position:fixed;z-index:99999;cursor:'+edge+'-resize;width:'+(horizontal?'100%':vertical?'5px':'9px')+';height:'+(vertical?'100%':horizontal?'5px':'9px')+';'+(edge.includes('s')?'bottom':'top')+':0;'+(edge.includes('e')?'right':'left')+':0'
- border.onmousedown=e=>{if(!e.button){e.preventDefault();window.ipc.postMessage(JSON.stringify({cmd:'resize',edge}))}}
+ border.onmousedown=e=>{if(!e.button)beginWindowResize(e,edge)}
+ sizeEdges.unshift({border,edge})
  document.body.append(border)
 }
+
+// showModal() makes the title bar inert. Only route events on the backdrop,
+// including dialogs in the sorter's shadow root. Never click through to the page.
+const windowButtons=$('#winButtons')
+let hoveredButton,pressedFrame,cursorDialog,cursorEdge
+function frameHit(e){
+ const dialog=e.composedPath()[0]
+ if(!(dialog instanceof HTMLDialogElement)||!dialog.matches(':modal')||document.fullscreenElement)return
+ const x=e.clientX,y=e.clientY
+ if(y>=48&&x>=9&&x<innerWidth-9&&y<innerHeight-9)return
+ const inside=el=>{
+  const r=el.getBoundingClientRect()
+  return x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom
+ }
+ if(inside(dialog))return
+ if(!document.body.classList.contains('maximized')&&(x<9||x>=innerWidth-9||y<9||y>=innerHeight-9)){
+  const hit=sizeEdges.find(item=>inside(item.border))
+  if(hit)return {dialog,edge:hit.edge}
+ }
+ if(!inside(windowBar))return
+ const button=Array.from(windowButtons.children).find(inside)
+ return {dialog,button}
+}
+function hoverFrame(hit){
+ if(hoveredButton!==hit?.button){
+  hoveredButton?.classList.remove('frameHover')
+  hoveredButton=hit?.button
+  hoveredButton?.classList.add('frameHover')
+ }
+ if(cursorEdge!==hit?.edge||cursorDialog&&cursorDialog!==hit?.dialog){
+  cursorDialog?.style.removeProperty('--frame-cursor')
+  cursorEdge=hit?.edge
+  cursorDialog=cursorEdge?hit.dialog:null
+  if(cursorDialog)cursorDialog.style.setProperty('--frame-cursor',cursorEdge+'-resize')
+ }
+}
+window.addEventListener('mousemove',e=>{
+ if(e.target instanceof HTMLDialogElement||e.target===window.sorter?.root)hoverFrame(frameHit(e))
+ else if(hoveredButton||cursorDialog)hoverFrame()
+},true)
+window.addEventListener('mouseout',e=>{if(!e.relatedTarget)hoverFrame()},true)
+window.addEventListener('mousedown',e=>{
+ pressedFrame=null
+ if(e.button!==0)return
+ const hit=frameHit(e)
+ if(!hit)return
+ pressedFrame=hit
+ e.stopImmediatePropagation()
+ e.preventDefault()
+ if(hit.edge)beginWindowResize(e,hit.edge)
+ else if(!hit.button)beginWindowDrag(e)
+},true)
+window.addEventListener('click',e=>{
+ const start=pressedFrame
+ pressedFrame=null
+ if(!e.detail)return
+ const hit=frameHit(e)
+ if(!hit&&(!start||e.composedPath()[0]!==start.dialog))return
+ e.stopImmediatePropagation()
+ e.preventDefault()
+ if(hit?.button&&start?.dialog===hit.dialog&&start.button===hit.button)hit.button.click()
+},true)
+window.addEventListener('dblclick',e=>{
+ const hit=frameHit(e)
+ if(!hit)return
+ e.stopImmediatePropagation()
+ e.preventDefault()
+ if(!hit.edge&&!hit.button)windowAction('maximize')
+},true)
 const frameStyle=document.createElement('style')
-frameStyle.textContent='.maximized .sizeEdge,:fullscreen .sizeEdge{display:none} @media(max-height:720px){body.v1 nav button,body.v1 nav button.plain{height:calc((100dvh - 132px)/10);min-height:37px}}'
+frameStyle.textContent='.maximized .sizeEdge,:fullscreen .sizeEdge{display:none} @media(max-height:790px){body.v1 nav button,body.v1 nav button.plain{height:calc((100dvh - 132px)/11);min-height:37px}}'
+frameStyle.textContent+=`
+dialog:modal::backdrop{cursor:var(--frame-cursor,default);mask-image:linear-gradient(#0003 48px,#000 48px)}
+#winButtons button.frameHover{background:var(--panel)}
+#winButtons button.frameHover:last-child{background:#c42b1c;color:#fff}
+`
 document.head.append(frameStyle)
 
 

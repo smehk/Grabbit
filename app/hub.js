@@ -1,5 +1,7 @@
 (()=>{
- const tabs=['Télécharger','Convertir','Compresser','Couper','Créer un GIF','Transcrire','Séparer','Trier','Mises à jour']
+ const tabs=['Télécharger','Convertir','Compresser','Couper','Créer un GIF','Transcrire','Séparer','Trier','Mises à jour','Upscale']
+ // The stored notification channels reserve index 8 for updates.
+ const navTabs=[...tabs.slice(0,8),tabs[9]]
  const prefs=$('#bindings'),alertsPrefs=$('#alertsPrefs')
  const header=$('#winButtons')
  header.insertAdjacentHTML('beforebegin','<div id="hubButtons"><button id="jobsButton" aria-label="File de traitement" title="File de traitement">'+i('list')+'<span>File</span></button><button id="bellButton" aria-label="Notifications" title="Notifications">'+i('bell')+'</button></div>')
@@ -7,7 +9,7 @@
  $('#jobsButton').onclick=()=>jobDock.hidden?sorter.jobsView():jobDock.hidden=true
  const bind=[
   ['Navigation'],['history','Historique','Ctrl+H'],['settings','Réglages','Ctrl+,'],['queue','File de traitement','Ctrl+Q'],['notifications','Notifications','Ctrl+B'],
-  ...tabs.slice(0,8).map((name,j)=>['tab'+j,name,'Ctrl+'+(j+1)]),
+  ...navTabs.map((name,j)=>['tab'+j,name,'Ctrl+'+(j+1)]),
   ['Lecture et outils'],['play','Lecture / pause','Space'],['back','Reculer de 5 secondes','J'],['ahead','Avancer de 5 secondes','L'],['full','Plein écran','F'],['mute','Son','M'],
   ['run','Lancer le traitement','Ctrl+Enter'],['save','Sauvegarder / exporter','Ctrl+S'],['undo','Annuler','Ctrl+Z'],['redo','Rétablir','Ctrl+Y'],
   ['Trier'],['prev','Média précédent','ArrowLeft'],['next','Média suivant','ArrowRight'],['edit','Modifier','E'],['in','Début du passage','I'],['out','Fin du passage','O'],['rename','Renommer','F2'],['all','Tout sélectionner','Ctrl+A'],['delete','Corbeille','Delete']
@@ -95,6 +97,7 @@
 
  const defaults=()=>({off:false,success:true,error:true,background:true,group:true,app:tabs.map(()=>true),win:tabs.map(()=>true)})
  let options={...defaults(),...read('alerts',{})}
+ for(const channel of ['app','win'])options[channel]=tabs.map((_,i)=>options[channel]?.[i]??true)
  let entries=[],pending=new Map(),unread=0
  const center=document.createElement('aside'),toast=document.createElement('div')
  center.id='alertCenter';center.hidden=true;center.dataset.literal=''
@@ -132,11 +135,12 @@
    const row=document.createElement('label');row.className='line';row.append(title,check(key,title));alertsPrefs.append(row)
   }
   alertsPrefs.insertAdjacentHTML('beforeend','<div class="channel"><b>Onglet</b><small>Grabbit</small><small>Windows</small></div>')
-  tabs.forEach((name,j)=>{
+  for(const name of [...navTabs,tabs[8]]){
+   const j=tabs.indexOf(name)
    const row=document.createElement('div');row.className='channel'
    row.append(name,check('app',name+' · Grabbit',j),check('win',name+' · Windows',j))
    alertsPrefs.append(row)
-  })
+  }
   alertsPrefs.insertAdjacentHTML('beforeend','<p class="hint">Les 60 dernières alertes Grabbit restent accessibles jusqu’à la fermeture. Windows conserve ses propres réglages.</p>')
   alertsPrefs.firstElementChild.insertAdjacentHTML('afterend','<output id="osStatus"></output>')
  }

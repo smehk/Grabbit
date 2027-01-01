@@ -41,6 +41,7 @@ fn trace(t: &str) {
     );
 }
 mod engine;
+mod fast_media;
 mod session;
 mod instance;
 mod sort;
@@ -68,6 +69,8 @@ fn root() -> PathBuf {
         .to_owned()
 }
 fn tools() -> PathBuf {
+    #[cfg(test)]
+    if let Some(dir)=std::env::var_os("GRABBIT_TEST_TOOLS"){return PathBuf::from(dir)}
     root().join("tools")
 }
 fn exe(name: &str) -> Command {
@@ -213,10 +216,13 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
             "module" => modules::run(&v,&cancel,|event|send(json!({"id":id,"event":event}))),
             "configuration" => Ok(updates::configuration()),
             "update" => updates::run(s(&v,"action")),
-            "open" => Ok(register(
-                &files,
-                rfd::FileDialog::new().pick_files().unwrap_or_default(),
-            )),
+            "open" => {
+                let mut picker = rfd::FileDialog::new();
+                if v["images"] == true {
+                    picker = picker.add_filter("Images", &["png", "jpg", "jpeg", "webp", "avif", "bmp"]);
+                }
+                Ok(register(&files, picker.pick_files().unwrap_or_default()))
+            }
             "folder" => Ok(json!(rfd::FileDialog::new().pick_folder())),
             "save" => Ok(json!(rfd::FileDialog::new()
                 .set_file_name(s(&v, "name"))

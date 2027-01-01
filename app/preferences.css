@@ -22,6 +22,7 @@ body.light{color-scheme:light;--paper:#fafafa;--ink:#141414;--sub:#555;--panel:#
 #pane .hint,#settings small{font-size:13px;color:var(--sub);margin:7px 8px 0;line-height:1.45}
 #pane .choices{display:flex;flex-wrap:wrap;background:var(--panel);border-radius:10px;padding:4px;gap:3px}
 .choices label{flex:1;position:relative;min-width:max-content;cursor:pointer}
+#settings .choices .suggestedMode{color:inherit;font-size:11px;margin-inline-start:10px;font-weight:400;opacity:.73}
 .choices input{position:absolute;opacity:0;width:1px;height:1px}
 .choices span{display:block;padding:7px 8px;text-align:center;border-radius:7px;font-size:14px}
 .choices input:focus-visible+span,#settings :focus-visible{outline:2px solid #609fff;outline-offset:1px}

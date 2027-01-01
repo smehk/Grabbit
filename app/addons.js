@@ -9,7 +9,7 @@
  let tab=-1,installed=null
  const jobs={},messages={},progress={}
  const key=n=>n===4?'whisper':'probe'
- const missing=n=>!installed?.[key(n)]
+ const missing=n=>n!==7&&!([1,2].includes(n)&&mediaOptions().smart)&&!installed?.[key(n)]
  const panel=document.createElement('div')
  panel.className='block'
  panel.innerHTML='<h3>Modules</h3><p class="hint">Téléchargement depuis GitHub. Tes médias restent sur ce PC.</p>'
@@ -90,8 +90,10 @@
  }
  cache.querySelector('button').onclick=()=>usage(true)
  new MutationObserver(()=>{if($('#settings').open)usage(false)}).observe($('#settings'),{attributes:true,attributeFilter:['open']})
+ window.upControls.settings(page)
  window.addons={ai,hasAI:()=>!!installed?.ai,tool(n){tab=n;refresh()},missing,busy:()=>Object.keys(jobs).length>0}
  window.addEventListener('localechanged',refresh)
+ window.addEventListener('processingchanged',refresh)
  refresh()
  if(window.ipc)native('module',{action:'list'}).then(value=>{
   installed=value||{whisper:false,probe:false};refresh()

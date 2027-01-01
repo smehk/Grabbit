@@ -42,10 +42,14 @@ motion.closest('label').insertAdjacentHTML('afterend',toggle('tabTransitions','T
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 for(const target of [motion,reduceMotion])target.addEventListener('change',()=>sync('motion'))
 group(1,'Tester le robot','').append(demo)
+const processing=pick(2,'Traitement des médias','processing','Auto|Classique','Auto','Auto accélère les aperçus et évite de réencoder les coupes compatibles. Classique utilise FFmpeg et FFprobe.')
+processing.querySelector('.choices span').insertAdjacentHTML('beforeend','<small class="suggestedMode">Recommandé</small>')
+window.mediaOptions=()=>({smart:pref.processing==='Auto',compressCodec:pref.compressCodec,encoder:pref.encoder})
+pick(2,'Codec de compression','compressCodec','H.264|HEVC|AV1','H.264','H.264 est le plus compatible. HEVC et AV1 peuvent être plus lents sans accélération matérielle.')
+pick(2,'Compression vidéo','encoder','Auto|NVIDIA NVENC|CPU','Auto','Auto utilise la carte NVIDIA si possible, puis le processeur en cas d’échec. Ce choix s’applique à Compresser et Trier.')
 pick(2,'Qualité vidéo','quality','Max|8K|4K|1440p|1080p|720p|480p|360p|240p|144p',null,'Si la résolution manque, privilégier la meilleure qualité disponible sous cette limite.')
 pick(2,'Codecs préférés sur YouTube','codec','Auto|H.264 + AAC|AV1 + Opus|VP9 + Opus',null,'Auto privilégie la qualité disponible. H.264 + AAC favorise la compatibilité.')
 pick(2,'Conteneur vidéo','container','Auto|MP4|WebM|MKV')
-pick(2,'Compression vidéo','encoder','Auto|NVIDIA NVENC|CPU','Auto','Auto utilise la carte NVIDIA si possible, puis le processeur en cas d’échec. Ce choix s’applique à Compresser et Trier.')
 group(2,'Compatibilité',toggle('hevc','Autoriser le H.265 (HEVC)'))
 
 pick(3,'Format audio','audio','Original|MP3|M4A|Ogg|WAV|Opus|FLAC',null,'Original conserve la piste source si possible.')
@@ -114,6 +118,7 @@ function theme(){document.body.classList.toggle('light',pref.theme==='Clair'||pr
 system.onchange=theme
 function sync(changed){
  theme()
+ if(!changed||changed==='processing')window.dispatchEvent(new Event('processingchanged'))
  for(const el of pane.querySelectorAll('[name]')){
  const k=el.name
  if(el.type==='radio')el.checked=pref[k]===el.value
@@ -159,7 +164,7 @@ $('#jsonPrefs').onchange=async e=>{
  try{
  if(file.size>65536)throw Error()
  let o=JSON.parse(await file.text())
- if(o.pref&&typeof o.pref==='object'){delete o.pref.symbol;delete o.pref.lettering;delete o.pref.clipboard;o.pref.encoder??='Auto';o.pref.tabTransitions??=true}
+ if(o.pref&&typeof o.pref==='object'){delete o.pref.symbol;delete o.pref.lettering;delete o.pref.clipboard;o.pref.encoder??='Auto';o.pref.processing??='Auto';o.pref.compressCodec??='H.264';o.pref.tabTransitions??=true}
  if(o.version!==1||typeof o.motion!=='boolean'||!['1','5','15'].includes(o.delay)||!['auto','side','below'].includes(o.position)||Object.keys(o.pref).length!==Object.keys(defaults).length||!Object.keys(defaults).every(k=>valid(k,o.pref[k])))throw Error()
  apply(o.pref,o.motion,o.delay,o.position);$('#statusPrefs').textContent='Préférences importées.'
  }catch{$('#statusPrefs').textContent='Fichier incompatible. Préférences inchangées.'}

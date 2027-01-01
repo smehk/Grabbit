@@ -103,7 +103,7 @@ function showMatches(){
 }
 function duplicateFilter(){return (S.items.some(f=>f.dup)?'<select aria-label="Doublons" data-change="filterBy(\'dup\',this.value)">'+opt(['Tout afficher','Tous les doublons','Doublons exacts','Doublons similaires'],S.dup)+'</select>':'')}
 async function scanDuplicates(j){
- j.task=rpc('duplicates',{ids:S.items.map(f=>f.id)},x=>{
+ j.task=rpc('duplicates',{smart:mediaOptions().smart,ids:S.items.map(f=>f.id)},x=>{
   j.detail=x.done+' / '+x.total;j.progress=Math.round(100*x.done/Math.max(1,x.total));updateStats()
  })
  const {matches,skipped}=await j.task
@@ -141,7 +141,7 @@ function endHover(){
  const {video,box,audio}=hover;hover=null
  video.pause();video.muted=true;video.loop=false;video.ontimeupdate=null
  if(audio){video.removeAttribute('src');video.load();video.remove()}
- else if(video.readyState)video.currentTime=.1
+ else if(video.readyState)video.currentTime=Number(video.dataset.cover||.1)
  box.classList.remove('live')
  box.querySelector('.miniBar')?.remove();box.querySelector('.miniAudio')?.remove()
 }
@@ -246,6 +246,44 @@ window.addEventListener('blur',endHover)
 window.addEventListener('resize',endHover)
 document.addEventListener('visibilitychange',endHover)
 let displayed=[]
+// Keep only the chosen timestamp per session item, never full preview frames.
+function smartCover(video,f){
+ if(!video||!mediaOptions().smart)return
+ let attempt=0
+ const current=()=>video.isConnected&&video.paused&&hover?.video!==video&&!video.error
+ function inspect(){
+  if(!current()||!Number.isFinite(video.duration)||video.seeking||video.readyState<2)return
+  video.removeEventListener('loadeddata',inspect)
+  video.removeEventListener('seeked',inspect)
+  try{
+   const canvas=document.createElement('canvas')
+   canvas.width=24;canvas.height=14
+   const ctx=canvas.getContext('2d')
+   ctx.drawImage(video,0,0,24,14)
+   const pixels=ctx.getImageData(0,0,24,14).data
+   let sum=0,squares=0
+   for(let j=0;j<pixels.length;j+=4){
+    const l=(pixels[j]+2*pixels[j+1]+pixels[j+2])/4
+    sum+=l;squares+=l*l
+   }
+   const mean=sum/336
+   if((mean<12||squares/336-mean*mean<45)&&attempt<2&&video.duration>.5){
+    const next=video.duration*[.2,.5][attempt++]
+    video.addEventListener('seeked',inspect)
+    video.currentTime=next
+    return
+   }
+   video.dataset.cover=f.coverTime=video.currentTime
+  }catch{/* The original first frame remains usable. */}
+ }
+ if(Number.isFinite(f.coverTime)){
+  video.dataset.cover=f.coverTime
+  video.addEventListener('loadedmetadata',()=>{if(current())video.currentTime=f.coverTime},{once:true})
+ }else{
+  video.addEventListener('loadeddata',inspect)
+  video.addEventListener('seeked',inspect)
+ }
+}
 function drawAll(items){
  endHover()
  watch?.observeArea?.disconnect();watch?.disconnect()
@@ -264,6 +302,7 @@ function drawAll(items){
    }else if(!box.firstChild){
     const f=displayed[+box.dataset.index]
     box.innerHTML=mediaTag(f,true)+(f.dur?'<b>'+clock(f.dur)+'</b>':'')
+    if(f.type===1)smartCover(box.querySelector('video'),f)
    }
   }
  },{root:$('.table,.tiles'),rootMargin:'100px 0px'})
@@ -432,24 +471,26 @@ function summaryFacts(f){
 function mediaInfo(){
  const f=item()
  dialog('Informations du média','<dl id="details" class="facts"></dl>'+btn('folder','Afficher dans l’Explorateur','revealMedia()'))
- summaryFacts(f)
+ loadFacts(f,true)
 }
 function revealMedia(index){
  const path=index===undefined?item()?.path:S.jobs[index]?.output
  if(path)return native('reveal',{path})
 }
-function loadFacts(f){
+function loadFacts(f,details=false){
  summaryFacts(f)
- if(f.info)return
+ const smart=mediaOptions().smart
+ if(f.info&&(!f.info.media?.quick||(!details&&smart)))return
+ clearTimeout(detailTimer)
  detailTimer=setTimeout(async()=>{
   try{
-   const req=infoRequest=rpc('info',{source:f.id})
+   const req=infoRequest=rpc('info',{source:f.id,smart,details})
    const result=await req
    if(req!==infoRequest)return
    f.info=result||{}
    summaryFacts(f)
   }catch{}
- },230)
+ },details?0:smart?100:230)
 }
 function volumeBox(){
  return '<div class="volume">'+btn(S.volume?'sound':'mute','','sound(this)','','Son','id="speaker"')+'<label class="level"><input aria-label="Volume" type="range" min="0" max="100" value="'+(S.volume?S.level:0)+'"><output></output></label></div>'
@@ -550,7 +591,7 @@ function aside(f){
  if(panel==='crop')return heading('Recadrer')+'<p>Déplace le cadre ou tire le coin inférieur droit.</p><div class="stack">'+['Moitié gauche','Moitié droite','Carré','Original'].map((n,i)=>btn('crop',n,'cropPreset('+i+')')).join('')+'</div>'+btn('check','Appliquer au brouillon','applyCrop()','solid')
  if(panel==='compare')return heading('Avant / après')+'<b>'+mb(sourceSize(f))+' → '+mb(f.preview.size/1e6)+'</b><input type="range" aria-label="Comparaison" data-input="compare(this)">'+btn('left','Compression',"setPanel('compress')")
  if(panel==='compress')return heading('Compresser')+profiles([f])+(f.type===1?btn('screen',compareTitle(f),'comparePreview()','','Comparer','id="compareNow"'):'')+btn('check','Appliquer au brouillon','useProfile()','solid')
- return '<div class="row factsTop"><h3 class="grow">Informations</h3>'+btn('','Détails','mediaInfo()','ghost','Toutes les informations')+'</div><dl class="facts" id="facts">'+facts(f)+'</dl><hr><div class="row"><h3 class="grow">Classer</h3>'+btn('settings','','folders()','ghost','Modifier les raccourcis')+'</div><div class="stack shortcuts">'+(S.dirs.some(Boolean)?S.dirs.map((d,i)=>d?'<button class="dest" data-click="moveTo('+i+')">'+ic('folder')+'<span>'+esc(dirName(i))+'</span><kbd class="push">'+esc(window.keys?.label('dir'+i)||'')+'</kbd></button>':'').join(''):btn('folder','Choisir un dossier','chooseDir(0)'))+'</div><hr><h3>Modifier</h3><div class="stack">'+(f.type!==2?btn('cut','Couper et son',"setPanel('cut')"):'')+(f.type!==3?btn('crop','Recadrer',"setPanel('crop')"):'')+btn('compress','Compresser',"setPanel('compress')")+(canCompare(f)?btn('screen','Comparer',"setPanel('compare')",'readyCompare'):'')+'</div>'+(e.factor?'<small>Estimation · '+mb(sourceSize(f)*e.factor)+'</small>':'')+(e.crop?'<small>Recadrage défini</small>':'')
+ return '<div class="row factsTop"><h3 class="grow">Informations</h3>'+btn('','Détails','mediaInfo()','ghost','Toutes les informations')+'</div><dl class="facts" id="facts">'+facts(f)+'</dl><hr><div class="row"><h3 class="grow">Classer</h3>'+btn('settings','','folders()','ghost','Modifier les raccourcis')+'</div><div class="stack shortcuts">'+(S.dirs.some(Boolean)?S.dirs.map((d,i)=>d?'<button class="dest" data-click="moveTo('+i+')">'+ic('folder')+'<span>'+esc(dirName(i))+'</span><kbd class="push">'+esc(window.keys?.label('dir'+i)||'')+'</kbd></button>':'').join(''):btn('folder','Choisir un dossier','chooseDir(0)'))+'</div><hr><h3>Modifier</h3><div class="stack">'+(f.type!==2?btn('cut','Couper et son',"setPanel('cut')"):'')+(f.type!==3?btn('crop','Recadrer',"setPanel('crop')"):'')+(f.type===2&&f.ext.toLowerCase()!=='gif'?btn('expand','Envoyer vers Upscale','sendUpscale()'):'')+btn('compress','Compresser',"setPanel('compress')")+(canCompare(f)?btn('screen','Comparer',"setPanel('compare')",'readyCompare'):'')+'</div>'+(e.factor?'<small>Estimation · '+mb(sourceSize(f)*e.factor)+'</small>':'')+(e.crop?'<small>Recadrage défini</small>':'')
 }
 const bounds=new WeakMap()
 const precise=t=>clock(t+.00001)+'.'+String(Math.floor((t+.00001)*100)%100).padStart(2,'0')
@@ -784,7 +825,7 @@ function renderArgs(f,d){
  const ext=d.ext||[null,'mp4','webp','m4a'][f.type]
  const edits=['cuts','mutes'].flatMap(k=>(d[k]||[]).map(([a,b])=>({type:k.slice(0,-1),a,b})))
  if(d.muted)edits.push({type:'mute',a:0,b:1e10})
- return {action:'render',source:f.recovered?.id??f.id,encoder:read('preferences',{}).encoder||'Auto',edits,ext,crop:d.crop,preset:'Qualité',size:d.factor?sourceSize(f)*d.factor:0}
+ return {action:'render',source:f.recovered?.id??f.id,...mediaOptions(),trim:f.type===1&&!d.ext,edits,ext,crop:d.crop,preset:'Qualité',size:d.factor?sourceSize(f)*d.factor:0}
 }
 function compare(el){
  const x=Math.max(0,Math.min(100,+el.value))
@@ -823,7 +864,7 @@ function compareTitle(f){
 function comparePreview(){
  const f=item()
  if(rescue)return note('Récupération en cours…')
- if(window.addons?.missing(0))return note('Installe FFprobe dans les réglages pour comparer.')
+ if(window.addons?.missing(f.type===1?1:0))return note('Installe FFprobe dans les réglages pour comparer.')
  if(f.ed.cuts?.length||f.ed.crop)return note('Compare la compression avant de découper ou recadrer.')
  setSize($('#targetN'),true)
  const ratio=factor(f),options=renderArgs(f,{...f.ed,factor:ratio})
@@ -889,7 +930,7 @@ async function pump(){
   }
   if(action==='save'&&mode!=='rename'&&Object.keys(d).some(k=>k!=='name')){
    if(!copy&&f.ext.toLowerCase()==='gif')throw Error('Crée une copie pour conserver le GIF animé.')
-   if(window.addons?.missing(0))throw Error('Installe FFprobe dans les réglages pour modifier les médias.')
+   if(window.addons?.missing(f.type===1&&!d.ext?2:0))throw Error('Installe FFprobe dans les réglages pour modifier les médias.')
    if(j.preview==null&&f.preview?.signature===JSON.stringify(j.options))j.preview=f.preview.id
    if(j.preview==null){
     j.task=native('session',j.options,x=>{
@@ -1073,7 +1114,11 @@ function trash(){saveAll('trash',false)}
 
 
 // Les attributs data-* ne contiennent que des commandes de cette liste.
-const actions={showMatches,view:v=>filterBy('mode',v),editRange,retrySave,mediaInfo,revealMedia,zoomBy:n=>zoomBy(n),start,begin,browse,resume,checkDuplicates,cancelScan,back,closeD,jobsView,summary,step,toggle,full,sound,rename,resetOne,setPanel,applyRange,addRange,removeRange,cropPreset,applyCrop,comparePreview,compare,useProfile,saveAsk,saveAll,chooseDest,renameMany,convert,removeAsk,compressMany,doRename,moveTo,confirmMove,trash,folders,chooseDir,removeDir,raiseDir,cancelJob,cancelAll,pauseJobs}
+function sendUpscale(){
+ const f=item()
+ if(f?.type===2)window.studio.sendToUpscale({id:f.id,name:f.name+'.'+f.ext,url:f.url,size:Math.round(f.size*1e6)})
+}
+const actions={sendUpscale,showMatches,view:v=>filterBy('mode',v),editRange,retrySave,mediaInfo,revealMedia,zoomBy:n=>zoomBy(n),start,begin,browse,resume,checkDuplicates,cancelScan,back,closeD,jobsView,summary,step,toggle,full,sound,rename,resetOne,setPanel,applyRange,addRange,removeRange,cropPreset,applyCrop,comparePreview,compare,useProfile,saveAsk,saveAll,chooseDest,renameMany,convert,removeAsk,compressMany,doRename,moveTo,confirmMove,trash,folders,chooseDir,removeDir,raiseDir,cancelJob,cancelAll,pauseJobs}
 scope.addEventListener('click',e=>{
  const el=e.target.closest('[data-click]');if(!el)return
  if(el.matches('.entry,input[type=checkbox]')){

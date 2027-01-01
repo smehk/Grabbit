@@ -7,7 +7,7 @@ authors = ["smehk"]
 [features]
 smoke = []
 [dependencies]
-windows = {version="0.61.3",features=["Win32_System_Com","Win32_UI_Shell","Data_Xml_Dom","UI_Notifications","Win32_System_Registry","Win32_System_WinRT"]}
+windows = {version="0.61.3",features=["Media_FaceAnalysis","Graphics_Imaging","Storage_Streams","Win32_System_Com","Win32_UI_Shell","Data_Xml_Dom","UI_Notifications","Win32_System_Registry","Win32_System_WinRT"]}
 wry = "0.53"
 tao = "0.34"
 rfd = "0.15"

@@ -175,10 +175,12 @@ fn same(a: &Path, b: &Path, cancel: &AtomicBool) -> Result<bool> {
         }
     }
 }
-fn fingerprint(p: &Path) -> Option<(f64, Vec<u8>)> {
+fn fingerprint(p: &Path, smart: bool) -> Option<(f64, Vec<u8>)> {
     let k = kind(p);
     let duration = if k == 2 {
         0.
+    } else if let Some(m) = smart.then(|| fast_media::inspect(p)).flatten() {
+        s(&m["format"], "duration").parse::<f64>().ok()?
     } else {
         let raw = exe("ffprobe")
             .args([
@@ -284,7 +286,7 @@ fn duplicates(v: &V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Re
             continue;
         }
         bucket.push((p.clone(), n));
-        let Some((d, x)) = fingerprint(&p) else {
+        let Some((d, x)) = fingerprint(&p, v["smart"] == true) else {
             skipped += 1;
             continue;
         };
@@ -347,7 +349,14 @@ pub fn run(v: &V, files: &Files, cancel: &AtomicBool, emit: impl Fn(V)) -> Resul
             let _guard = modules::MEDIA.read().unwrap();
             let mut info =
                 json!({"created":millis(meta.created()),"modified":millis(meta.modified())});
-            if tools().join("ffprobe.exe").is_file() {
+            let probe = tools().join("ffprobe.exe").is_file();
+            if v["smart"] == true && (!probe || v["details"] != true) {
+                if let Some(m) = fast_media::inspect(&p) {
+                    info["media"] = m;
+                    return Ok(info);
+                }
+            }
+            if probe {
                 let mut c = exe("ffprobe");
                 c.args(["-v","error","-protocol_whitelist","file,pipe","-show_entries",
                     "format=duration,bit_rate,format_long_name:stream=codec_type,codec_name,profile,width,height,avg_frame_rate,pix_fmt,color_space,bit_rate,sample_rate,channels,channel_layout,bits_per_sample:stream_tags=language",
