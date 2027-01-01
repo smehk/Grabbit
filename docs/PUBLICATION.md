@@ -60,4 +60,4 @@ Pour contrôler le moteur dans un environnement temporaire, lancer `pwsh -File t
 
 Le fichier Grabbit-0.5.0-Setup-x64.exe utilise le paquet core existant. Il propose FFprobe et Whisper Base depuis les ressources de la version 0.3.0. Garder leurs empreintes synchronisées avec docs/moteurs.sha256 et src/module.ps1. Pour une installation silencieuse, /MODULES=probe, /MODULES=whisper ou /MODULES=both sélectionne les téléchargements additionnels. Sans ce paramètre, aucun module supplémentaire n’est demandé.
 
-Sur un compte de test sans installation existante, lancer tests/setup-modules.ps1 avec ISCC dans .build/installer/compiler et les deux ressources dans .build/modules. Le test local couvre les quatre choix et la réinstallation. L’option -Online utilise le véritable programme d’installation et télécharge les deux modules.
+Sur un compte de test sans installation existante, lancer tests/setup.ps1 avec le chemin du Setup publié. Le workflow Install test le fait sur une machine GitHub.
