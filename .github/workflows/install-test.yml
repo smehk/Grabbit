@@ -27,6 +27,10 @@ jobs:
       - name: Install from the WinGet manifest
         shell: pwsh
         run: |
+          # Disposable runner: nobody can answer the Windows "downloaded program" prompt.
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
+          New-Item $key -Force | Out-Null
+          Set-ItemProperty $key LowRiskFileTypes '.exe'
           winget settings --enable LocalManifestFiles
           winget install --manifest docs/winget/0.6.0 --silent --disable-interactivity
           if ($LASTEXITCODE) { throw "winget install exited $LASTEXITCODE" }
