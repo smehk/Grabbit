@@ -61,6 +61,8 @@ jobs:
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.66.1
 
       - name: Interface tests
+        env:
+          GRABBIT_TEST_CLIP: ${{ github.workspace }}/tests/fixtures/clip.webm
         shell: pwsh
         run: |
           $failed = @()

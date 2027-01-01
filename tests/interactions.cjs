@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({channel:'msedge'})
+ const browser=await chromium.launch({args:['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'],channel:'msedge'})
  try{
  const page=await browser.newPage({viewport:{width:1220,height:820},reducedMotion:'no-preference'})
  page.setDefaultTimeout(3500)
