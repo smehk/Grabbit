@@ -66,9 +66,19 @@ jobs:
         shell: pwsh
         run: |
           $failed = @()
-          foreach ($test in Get-ChildItem tests/*.cjs) {
+          # panels and peek check animations, which need a GPU. Run them on a real PC.
+          foreach ($test in Get-ChildItem tests/*.cjs | Where-Object BaseName -notin 'panels', 'peek') {
             Write-Host "== $($test.Name)"
             node $test.FullName
             if ($LASTEXITCODE) { $failed += $test.Name }
           }
           if ($failed) { throw "Failed: $($failed -join ', ')" }
+
+      - name: Animation tests (reported, not blocking)
+        continue-on-error: true
+        env:
+          GRABBIT_TEST_CLIP: ${{ github.workspace }}/tests/fixtures/clip.webm
+        shell: pwsh
+        run: |
+          node tests/panels.cjs
+          node tests/peek.cjs
