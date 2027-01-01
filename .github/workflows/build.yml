@@ -35,6 +35,9 @@ jobs:
           if (-not $dll) { throw 'WebView2Loader.dll not found' }
           $env:PATH = "$($dll.DirectoryName);$env:PATH"
           cargo test --locked
+          if ($LASTEXITCODE) { exit 1 }
+          # Real download: checks the Gyan URL, the archive hash and both executable hashes.
+          cargo test --locked published_ffmpeg -- --ignored
 
       - name: Clippy (warnings reported, not blocking yet)
         run: cargo clippy --locked --all-targets

@@ -18,7 +18,10 @@ def digest(path):
 files = ['Grabbit.exe','LIRE-MOI.txt','LICENSE','tools/FFmpeg-build.txt','tools/NOTICE.txt','tools/GPL-3.0.txt','tools/moteurs.sha256','tools/Rust-LICENSES.txt']
 for line in (root/'docs/moteurs.sha256').read_text().splitlines():
     h, name = line.split()
-    if not legacy and name in ("ggml-base.bin","ffprobe.exe"):
+    # Downloaded from the official Gyan release by the app, never redistributed.
+    if name == "ffmpeg.exe" or name == "ffprobe.exe":
+        continue
+    if not legacy and name == "ggml-base.bin":
         continue
     path = name if name.endswith('.dll') else 'tools/'+name
     if digest(stage/path).upper() != h:
