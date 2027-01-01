@@ -35,12 +35,31 @@ jobs:
           if (-not $dll) { throw 'WebView2Loader.dll not found' }
           $env:PATH = "$($dll.DirectoryName);$env:PATH"
           cargo test --locked
+          if ($LASTEXITCODE) { exit 1 }
+          # Real download: checks the Gyan URL, the archive hash and both executable hashes.
+          cargo test --locked published_ffmpeg -- --ignored
 
       - name: Clippy (warnings reported, not blocking yet)
         run: cargo clippy --locked --all-targets
 
       - name: Release build (unsigned, without engines)
         run: cargo build --locked --release
+
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compile the setup script
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile inno.exe
+          if ((Get-FileHash inno.exe).Hash -ne '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0') { throw 'Inno Setup hash mismatch' }
+          Start-Process ./inno.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES',"/DIR=$env:RUNNER_TEMP\inno" -Wait
+          ./scripts/installer.ps1 -Compiler "$env:RUNNER_TEMP\inno\ISCC.exe"
 
   interface:
     runs-on: windows-2022

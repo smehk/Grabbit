@@ -1,8 +1,10 @@
 $ErrorActionPreference='Stop'
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 $dir=$env:MODULE_DIR
-$zip=$env:MODULE_FILE -eq 'ffprobe.exe'
-$asset=if($zip){'ffprobe.zip'}else{'ggml-base.bin'}
+$zip=$env:MODULE_FILE -ne 'ggml-base.bin'
+# FFmpeg and FFprobe come from the official Gyan release, not from Grabbit's own releases.
+$asset=if($zip){'ffmpeg-9.1-full_build.zip'}else{'ggml-base.bin'}
+$base=if($zip){'https://github.com/GyanD/codexffmpeg/releases/download/9.1'}else{'https://github.com/smehk/Grabbit/releases/download/v0.3.0'}
 $path=Join-Path $dir 'download'
 function Verify($file,$digest){
     $stream=[IO.File]::OpenRead($file)
@@ -12,7 +14,7 @@ function Verify($file,$digest){
     }finally{$stream.Dispose();$sha.Dispose()}
 }
 try{
-    $request=[Net.WebRequest]::Create("https://github.com/smehk/Grabbit/releases/download/v0.3.0/$asset")
+    $request=[Net.WebRequest]::Create("$base/$asset")
     $request.UserAgent='Grabbit-Modules'
     $request.Timeout=30000
     $request.ReadWriteTimeout=45000
@@ -31,12 +33,18 @@ try{
         }finally{$out.Dispose()}
     }finally{$response.Dispose()}
     if($zip){
-        Verify $path '5D4F09300433285438ED5282612FF6C338C9F2EC67D2801F8B9865077B7A5E94'
+        Verify $path 'F9A83BE8F97B8989A223A15E4AF234ACCD0842BACF7C126AF5A3AAE759785E48'
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $archive=[IO.Compression.ZipFile]::OpenRead($path)
         try{
-            $path=Join-Path $dir 'probe'
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry('ffprobe.exe'),$path)
+            $bin='ffmpeg-9.1-full_build/bin'
+            if($env:MODULE_FILE -eq 'ffmpeg.exe'){
+                $extra=Join-Path $dir 'extra'
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("$bin/ffprobe.exe"),$extra)
+                Verify $extra $env:PROBE_HASH
+            }
+            $path=Join-Path $dir 'extracted'
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("$bin/$env:MODULE_FILE"),$path)
         }finally{$archive.Dispose()}
     }
     Verify $path $env:MODULE_HASH

@@ -4,7 +4,7 @@ if(!$Version){$Version=([regex]::Match((Get-Content "$PSScriptRoot/../Cargo.toml
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Version'}
 $root=(Resolve-Path "$PSScriptRoot/..").Path
 $kind=if($Legacy){'windows'}else{'core'}
-$manifest=if($Legacy){'Grabbit-update.txt'}else{'Grabbit-core-update.txt'}
+$manifest=if($Legacy){'Grabbit-update.txt'}else{'Grabbit-slim-update.txt'}
 $digest=(Get-FileHash "$root/dist/Grabbit-$Version-$kind-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
 $params=[Security.Cryptography.CspParameters]::new(24)
 $params.KeyContainerName='Grabbit.Release.v1'
