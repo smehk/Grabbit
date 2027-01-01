@@ -203,7 +203,13 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
         let send = |data: V| {
             let _ = proxy.send_event(format!("window.receive({data})"));
         };
-        let res: Result<V> = match s(&v, "cmd") {
+        // FFmpeg is not shipped: fetch it the first time a media command needs it.
+        let ready = if matches!(s(&v, "cmd"), "run" | "sort" | "session") {
+            modules::ensure_ffmpeg(&cancel, |event| send(json!({"id":id,"event":event})))
+        } else {
+            Ok(())
+        };
+        let res: Result<V> = ready.and_then(|_| match s(&v, "cmd") {
             #[cfg(feature = "smoke")]
             "test_dir" => Ok(json!(root())),
             #[cfg(feature = "smoke")]
@@ -248,7 +254,7 @@ fn dispatch(v: V, files: Files, jobs: Jobs, proxy: Proxy) {
                 }
             }) },
             _ => Err("Action inconnue".into()),
-        };
+        });
         jobs.lock().unwrap().remove(&id);
         send(match res {
             Ok(value) => json!({"id":id,"value":value}),

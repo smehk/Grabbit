@@ -234,6 +234,7 @@ Filename: "{app}\Grabbit\language.ini"; Section: "Grabbit"; Key: "auto"; String:
 
 [UninstallDelete]
 Type: files; Name: "{app}\Grabbit\tools\ggml-base.bin"
+Type: files; Name: "{app}\Grabbit\tools\ffmpeg.exe"
 Type: files; Name: "{app}\Grabbit\tools\ffprobe.exe"
 Type: files; Name: "{app}\Grabbit\language.ini"
 
@@ -241,7 +242,6 @@ Type: files; Name: "{app}\Grabbit\language.ini"
 Source: "{#Runtime}"; Flags: dontcopy
 Source: "https://github.com/smehk/Grabbit/releases/download/v{#Version}/{#Package}"; DestName: "{#Package}"; DestDir: "{app}"; Hash: "{#Digest}"; ExternalSize: 362287626; Flags: external download extractarchive recursesubdirs ignoreversion
 
-Source: "{#ModulesURL}ffprobe.zip"; DestName: "ffprobe.zip"; DestDir: "{app}\Grabbit\tools"; Hash: "5d4f09300433285438ed5282612ff6c338c9f2ec67d2801f8b9865077b7a5e94"; ExternalSize: 230862848; Flags: external download extractarchive recursesubdirs ignoreversion; Check: NeedProbe
 Source: "{#ModulesURL}ggml-base.bin"; DestName: "ggml-base.bin"; DestDir: "{app}\Grabbit\tools"; Hash: "{#ModelHash}"; ExternalSize: 147951465; Flags: external download ignoreversion; Check: NeedWhisper
 
 [Icons]
@@ -262,8 +262,8 @@ Filename: "{app}\Grabbit\Grabbit.exe"; Description: "{cm:LaunchProgram,Grabbit}"
 [Code]
 var
   ModulesPage: TWizardPage;
-  ProbeBox, WhisperBox: TNewCheckBox;
-  ProbeWanted, WhisperWanted: Boolean;
+  WhisperBox: TNewCheckBox;
+  WhisperWanted: Boolean;
 
 function AddLabel(Y, Indent: Integer; Text: String): Integer;
 var
@@ -296,13 +296,10 @@ var
   Choice: String;
 begin
   ModulesPage := CreateCustomPage(wpSelectDir, CustomMessage('OptTitle'), CustomMessage('OptLater'));
-  Y := AddModule(ProbeBox, 0, CustomMessage('OptProbe'));
-  Y := AddModule(WhisperBox, Y, CustomMessage('OptWhisper'));
+  Y := AddModule(WhisperBox, 0, CustomMessage('OptWhisper'));
   Y := AddLabel(Y, 0, CustomMessage('OptBase'));
   Choice := Lowercase(ExpandConstant('{param:MODULES|}'));
-  ProbeWanted := (Choice = 'probe') or (Choice = 'both');
   WhisperWanted := (Choice = 'whisper') or (Choice = 'both');
-  ProbeBox.Checked := ProbeWanted;
   WhisperBox.Checked := WhisperWanted;
 end;
 
@@ -333,16 +330,9 @@ end;
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = ModulesPage.ID then begin
-    if ProbeBox.Enabled then ProbeWanted := ProbeBox.Checked;
     if WhisperBox.Enabled then WhisperWanted := WhisperBox.Checked;
-    Describe(ProbeBox, 'FFprobe', '95', Present('ffprobe.exe', '{#ProbeHash}'), ProbeWanted);
     Describe(WhisperBox, 'Whisper Base', '148', Present('ggml-base.bin', '{#ModelHash}'), WhisperWanted);
   end;
-end;
-
-function NeedProbe: Boolean;
-begin
-  Result := ProbeBox.Checked and ProbeBox.Enabled;
 end;
 
 function NeedWhisper: Boolean;

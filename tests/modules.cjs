@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('assert/strict')
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{
- const page=await browser.newPage({viewport:{width:1220,height:820}})
+ const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1220,height:820}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.route(/^https?:/,r=>r.abort())

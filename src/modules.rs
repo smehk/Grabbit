@@ -13,13 +13,26 @@ struct Module {
     lock: &'static Mutex<()>,
 }
 const MODEL: Module = Module { file:"ggml-base.bin", bytes:147951465, download:147951465, lock:&WHISPER };
-const ANALYSIS: Module = Module { file:"ffprobe.exe", bytes:230862848, download:94713807, lock:&PROBE };
+const ANALYSIS: Module = Module { file:"ffprobe.exe", bytes:230862848, download:264268459, lock:&PROBE };
+// Required, not optional. bytes:0 means "any size": the hash is checked when it is installed.
+const FFMPEG: Module = Module { file:"ffmpeg.exe", bytes:0, download:264268459, lock:&PROBE };
+
+fn hash_of(file:&str)->Option<&'static str>{
+    include_str!("../docs/moteurs.sha256").lines().find(|l| l.ends_with(file)).and_then(|l|l.split_whitespace().next())
+}
+
+/// Downloads FFmpeg (and FFprobe, from the same archive) the first time it is needed.
+pub fn ensure_ffmpeg(cancel:&AtomicBool,emit:impl Fn(V))->Result<()>{
+    if FFMPEG.present() { return Ok(()) }
+    let _guard=FFMPEG.lock.try_lock().map_err(|_|"Busy")?;
+    FFMPEG.install(cancel,emit)
+}
 
 impl Module {
     fn present(&self) -> bool {
         if self.file=="spleeter"{return ["sherpa-onnx-offline-source-separation.exe","onnxruntime.dll","vocals.fp16.onnx","accompaniment.fp16.onnx"].iter().all(|f|tools().join(self.file).join(f).is_file())}
         fs::symlink_metadata(tools().join(self.file))
-            .is_ok_and(|m| m.is_file() && m.len() == self.bytes)
+            .is_ok_and(|m| m.is_file() && (self.bytes == 0 || m.len() == self.bytes))
     }
 
     fn install(&self, cancel:&AtomicBool, emit:impl Fn(V)) -> Result<()> {
@@ -30,14 +43,14 @@ impl Module {
         let dir = tools().join(format!(".install-{}-{}",self.file,std::process::id()));
         fs::create_dir(&dir).map_err(err)?;
         let result = (|| {
-            let hash=if self.file=="spleeter"{""}else{include_str!("../docs/moteurs.sha256").lines()
-                .find(|l| l.ends_with(self.file)).and_then(|l|l.split_whitespace().next()).ok_or("Hash")?};
+            let hash=if self.file=="spleeter"{""}else{hash_of(self.file).ok_or("Hash")?};
             let system=PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows")?);
             let mut child=Command::new(system.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
                 .current_dir(system.join("System32"))
                 .creation_flags(0x08000000)
                 .env("MODULE_DIR",&dir).env("MODULE_FILE",self.file)
                 .env("MODULE_BYTES",self.download.to_string()).env("MODULE_HASH",hash)
+                .env("PROBE_HASH",hash_of("ffprobe.exe").ok_or("Hash")?)
                 .stdin(Stdio::null()).stderr(Stdio::null()).stdout(Stdio::null())
                 .args(["-NoLogo","-NoProfile","-NonInteractive","-Command",script])
                 .spawn().map_err(err)?;
@@ -60,9 +73,11 @@ impl Module {
                 thread::sleep(Duration::from_millis(120));
             }
             let file=dir.join("verified");
-            if self.file!="spleeter" && fs::metadata(&file).map_err(err)?.len()!=self.bytes || cancel.load(Ordering::SeqCst) {
+            if self.file!="spleeter" && self.bytes!=0 && fs::metadata(&file).map_err(err)?.len()!=self.bytes || cancel.load(Ordering::SeqCst) {
                 return Err("Installation impossible".into())
             }
+            let extra=dir.join("extra");
+            if extra.is_file(){fs::rename(extra,tools().join(ANALYSIS.file)).map_err(err)?}
             fs::rename(file,tools().join(self.file)).map_err(err)
         })();
         let _=fs::remove_dir_all(dir);
@@ -109,6 +124,15 @@ mod tests {
         let (_,after)=script.split_once("    if($zip){").unwrap();
         let fixture=format!("{}    [IO.File]::Copy((Join-Path $env:ADDON_FIXTURES $asset),$path)\n    if($zip){{{}",before,after);
         exercise(Some(&fixture));
+    }
+    #[test]
+    #[ignore="downloads FFmpeg from the Gyan release"]
+    fn published_ffmpeg(){
+        let path=tools();
+        fs::create_dir(&path).expect("test directory must be fresh");
+        ensure_ffmpeg(&AtomicBool::new(false),|_|{}).unwrap();
+        assert!(FFMPEG.present() && ANALYSIS.present());
+        fs::remove_dir_all(path).unwrap();
     }
     fn exercise(script:Option<&str>){
         let stop=AtomicBool::new(false);
