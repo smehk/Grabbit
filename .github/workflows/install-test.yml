@@ -24,3 +24,10 @@ jobs:
         run: |
           gh release download $env:TAG -p '*-Setup-x64.exe' -D .build/setup
           ./tests/setup.ps1 -Setup (Get-ChildItem .build/setup/*.exe).FullName
+      - name: Install from the WinGet manifest
+        shell: pwsh
+        run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest docs/winget/0.6.0 --silent --disable-interactivity
+          if ($LASTEXITCODE) { throw "winget install exited $LASTEXITCODE" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Grabbit\Grabbit\Grabbit.exe")) { throw 'Grabbit.exe missing' }
